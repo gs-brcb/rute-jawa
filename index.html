@@ -30,7 +30,7 @@ p{margin:6px 0;max-width:65ch}a{color:var(--link)}
 .set{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.set label{display:grid;gap:4px;flex:1 1 280px;font-weight:600}.set input{font:16px Overpass,system-ui,sans-serif;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}.set button{min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff}
 #drive{position:fixed;inset:0;z-index:2000;background:#04101f;color:#fff;color-scheme:dark;display:grid;grid-template-columns:var(--w,62%) 20px minmax(0,1fr);container-type:size;font-size:16px;line-height:1.35}
 #drive.full{grid-template-columns:minmax(0,1fr)}#drive.full .dv,#drive.full .nw{display:none}#drive.rot{inset:auto;top:0;left:0;transform-origin:0 0}
-.mp{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:8px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
+.mp{container-type:inline-size;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:8px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
 .mw{position:relative;min-height:0;border-radius:12px;overflow:hidden;background:#0b1b2e}#map{position:absolute;inset:0;z-index:0;background:#0b1b2e;font-family:Overpass,system-ui,sans-serif}
 #map.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
 .hud{position:absolute;z-index:2;left:8px;top:8px;max-width:min(68%,360px);background:rgba(4,16,31,.9);border-radius:12px;padding:8px 12px}
@@ -49,6 +49,7 @@ p{margin:6px 0;max-width:65ch}a{color:var(--link)}
 #sheet{position:absolute;inset:0;z-index:5;background:#04101f;overflow:auto;padding:14px 16px}#sheet h2{font-size:22px;margin:0 0 10px}#sheet p{color:#b3c6de;font-size:15px;max-width:none}
 .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.sg button,.sg label{min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 14px;border:2px solid #7f9dbf;border-radius:10px;background:transparent;color:#fff;font:600 17px/1.2 Overpass,system-ui,sans-serif;text-align:left;cursor:pointer}.sg input{width:24px;height:24px;flex:none;accent-color:#1d7bf0}.sg .p{background:#fff;color:#04101f;border-color:#fff;font-weight:800}
 .me div{width:26px;height:26px;border-radius:50%;background:#ffcf33;border:4px solid #04101f;box-shadow:0 0 0 3px #fff;position:relative}.me div::after{content:"";position:absolute;left:50%;top:-16px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom:12px solid #1d7bf0}.me .still::after{display:none}
+.far .leaflet-tooltip.tt{display:none}@container (max-width:540px){.hud{max-width:58%;padding:6px 10px}#dn{font-size:clamp(18px,6.5cqh,24px)}#dm{font-size:clamp(16px,5.5cqh,20px)}#dl,#dd{font-size:13px}.bar{grid-template-columns:1.3fr 1fr 1fr auto;gap:6px}.go{font-size:15px;padding:6px}}
 .leaflet-tooltip.tt{font:600 13px Overpass,system-ui,sans-serif;color:#04101f;padding:2px 6px}
 </style></head><body>
 <header class="hero blue">
@@ -106,7 +107,7 @@ p{margin:6px 0;max-width:65ch}a{color:var(--link)}
 <div class="dv" id="dv" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Atur lebar peta dan berita" aria-valuemin="35" aria-valuemax="75"></div>
 <aside class="nw" aria-label="Berita rute"><div class="nh"><b>Berita rute</b><span id="nwhen" role="status"></span></div>
 <div class="nc" id="ncard"><small id="nr"></small><h3 id="nj"></h3><p id="ni"></p></div>
-<div class="nf"><button id="np">Sebelumnya</button><span id="nn"></span><button id="nx">Berikutnya</button></div>
+<div class="nf"><button id="np" aria-label="Berita sebelumnya">Kembali</button><span id="nn"></span><button id="nx" aria-label="Berita berikutnya">Lanjut</button></div>
 <div class="nf"><button id="nfresh" hidden>Perbarui</button><button id="nsay" hidden>Bacakan</button></div></aside>
 <div id="sheet" hidden><h2>Menu</h2><div class="sg">
 <button class="p" id="mclose">Kembali ke peta</button>
@@ -115,6 +116,7 @@ p{margin:6px 0;max-width:65ch}a{color:var(--link)}
 <label for="orot"><input type="checkbox" id="orot">Putar layar ke landscape</label>
 <label for="oauto"><input type="checkbox" id="oauto">Perbarui berita tiap 10 menit</label>
 <label for="ovoice"><input type="checkbox" id="ovoice">Bacakan judul berita baru</label>
+<button id="mfs">Layar penuh dan landscape</button>
 <button id="reroute">Muat ulang garis rute</button>
 <button id="exit">Keluar mode mengemudi</button></div>
 <p id="fm" role="status"></p><p id="wk"></p></div>
@@ -190,7 +192,7 @@ const short=(s,i)=>s.stop?s.n.split(' ').slice(0,2).join(' '):P(i?S.to:S.from).s
 const initMap=()=>{if(map||!window.L)return;map=L.map('map',{zoomControl:false});
 L.tileLayer(TILES,{maxZoom:18,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');lay=L.layerGroup().addTo(map);posM=L.marker([0,0],{icon:L.divIcon({className:'me',html:'<div class="still"></div>',iconSize:[26,26],iconAnchor:[13,13]}),interactive:false,zIndexOffset:1000});
-map.on('dragstart',()=>{S.follow=false;flw()});map.setView(P(S.from).ll,10)};
+map.on('dragstart',()=>{S.follow=false;flw()});const far=()=>$('map').classList.toggle('far',map.getZoom()<9);map.on('zoomend',far);far();map.setView(P(S.from).ll,10)};
 const drawRoute=()=>{if(!map||!RT)return;lay.clearLayers();L.polyline(RT.pts,{color:'#1d7bf0',weight:6,opacity:.9,dashArray:RT.exact?null:'2 12'}).addTo(lay);
 D.forEach((s,i)=>L.circleMarker(s.ll,{radius:7,color:'#04101f',weight:3,fillColor:'#fff',fillOpacity:1}).bindTooltip(short(s,i),{permanent:true,direction:'top',className:'tt',offset:[0,-6]}).addTo(lay));
 if(!S.follow||!G)map.fitBounds(L.latLngBounds(RT.pts),{padding:[24,24]})};
@@ -272,9 +274,10 @@ $('np').addEventListener('click',()=>{nI--;hold=Date.now()+6e4;card()});$('nx').
 $('flw').addEventListener('click',()=>{S.follow=!S.follow;flw();persist();if(!map)return;if(S.follow&&G)map.setView(G.ll,15);else if(RT)map.fitBounds(L.latLngBounds(RT.pts),{padding:[24,24]})});
 $('zin').addEventListener('click',()=>map?.zoomIn());$('zout').addEventListener('click',()=>map?.zoomOut());
 $('mode').addEventListener('click',()=>setMode(S.mode==='full'?'split':'full'));$('mfull').addEventListener('click',()=>setMode('full'));$('msplit').addEventListener('click',()=>setMode('split'));
-$('menu').addEventListener('click',()=>{$('fm').textContent=G?'Akurasi GPS sekitar '+Math.round(G.acc)+' m.':gerr||'Menunggu sinyal GPS.';$('sheet').hidden=false;$('mclose').focus()});
+$('menu').addEventListener('click',()=>{$('fm').textContent=[G?'Akurasi GPS sekitar '+Math.round(G.acc)+' m.':gerr||'Menunggu sinyal GPS.',RT&&RT.exact?'Garis rute sesuai jalan.':'Garis rute masih perkiraan.',document.fullscreenElement?'Layar penuh aktif.':'Layar penuh belum aktif.',rot()?'Tampilan diputar oleh aplikasi, peta tidak bisa digeser.':'',navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');$('sheet').hidden=false;$('mclose').focus()});
 $('mclose').addEventListener('click',()=>{$('sheet').hidden=true;$('menu').focus()});
 $('exit').addEventListener('click',()=>{location.hash='rencana'});
+$('mfs').addEventListener('click',async()=>{const m=[];try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();m.push('Layar penuh aktif.')}catch{m.push('Layar penuh ditolak HP.')}try{await screen.orientation.lock('landscape');m.push('Landscape terkunci.')}catch{m.push('HP menolak dikunci ke landscape, jadi tampilan diputar oleh aplikasi.')}$('fm').textContent=m.join(' ');setTimeout(fit,300)});
 $('reroute').addEventListener('click',async()=>{$('fm').textContent='Memuat garis rute…';await loadRoute(true);$('fm').textContent=RT.exact?'Garis rute sesuai jalan berhasil dimuat.':'Belum berhasil. Garis perkiraan masih dipakai.'});
 for(const[i,k]of[['orot','rot'],['oauto','auto'],['ovoice','voice'],['odark','dark']])$(i).addEventListener('change',()=>{S[k]=$(i).checked;persist();layout()});
 const dv=$('dv'),setW=w=>{S.w=Math.min(75,Math.max(35,w));layout()};
