@@ -82,11 +82,12 @@ select,.in{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14
 /* ---- layar perjalanan */
 #drive{position:fixed;inset:0;z-index:10;background:var(--g);container-type:size;line-height:1.35}
 .dg{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.sh{position:relative;background:var(--s);border-radius:20px;padding:12px 16px}
-.sm{display:none;position:absolute;top:8px;right:10px;border:0;border-radius:999px;background:var(--r);color:var(--tx);font-size:12px;font-weight:600;line-height:1;padding:6px 12px;cursor:pointer}
+.sh{background:var(--s);border-radius:20px;padding:12px 16px}
+.s0{display:flex;align-items:center;gap:8px}.s0>p{flex:1;min-width:0}
+.sm{display:none;flex:none;border:0;border-radius:999px;background:var(--r);color:var(--tx);font-size:12px;font-weight:600;line-height:1;padding:6px 12px;cursor:pointer}
 #sr1{display:none;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sr1:empty{display:none!important}
 /* tombol bawah disembunyikan: menu dibuka dengan mengetuk kartu perhentian */
-#drive.tb .bar{display:none}#drive.tb .dg{grid-template-rows:auto minmax(0,1fr)}#drive.tb .sm{display:block}#drive.tb .sh{cursor:pointer}#drive.tb #sl{padding-right:70px}
+#drive.tb .bar{display:none}#drive.tb .dg{grid-template-rows:auto minmax(0,1fr)}#drive.tb .sm{display:block}#drive.tb .sh{cursor:pointer}
 #rest{background:var(--wb);color:var(--wa);border-radius:14px;padding:8px 12px;font-weight:600;margin-bottom:8px}
 #sl{color:var(--mu);font-size:14px}
 .sr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px}
@@ -112,10 +113,10 @@ select,.in{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14
 .sg button,.sg label,.sg a{text-decoration:none;min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 16px;border:0;border-radius:14px;background:var(--s);color:var(--tx);font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
 .sg input{width:24px;height:24px;flex:none;accent-color:var(--tx)}.sg .p{background:var(--pb);color:var(--pt);font-weight:800;border-radius:999px;justify-content:center}
 /* jendela pendek (layar terpisah): lebih rapat, empat kartu cuaca sebaris */
-@container (max-height:520px){.sh{padding:8px 12px;border-radius:14px}#sl,#se{font-size:13px}#sn{font-size:20px}#sk{font-size:24px}#sd{display:none}#sr1{display:block;font-size:13px}.strip{margin:5px 0 0}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}
+@container (max-height:520px){.sh{padding:8px 12px;border-radius:14px}#sl,#se{font-size:13px}#sn{font-size:20px}#sk{font-size:24px}#sd{display:none}#sr1{display:block;font-size:13px}.sm{font-size:11px;padding:4px 10px}.strip{margin:5px 0 0}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}
 .wx{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wx>div{padding:7px 8px}.wx small,.wx span{font-size:12px;line-height:1.25}.wx b{font-size:15px}.src{margin-top:4px}.go{min-height:48px;font-size:15px}}
 /* jendela sangat pendek (sepertiga layar, supaya Google Maps mendapat dua pertiga): tanpa garis perjalanan dan tanpa tombol bawah, daftar paling banyak dua butir per bagian */
-@container (max-width:639px) and (max-height:300px){.dg{gap:6px}.sh{padding:6px 12px}#sl,#se{font-size:12px}#sn{font-size:18px}#sk{font-size:22px}.strip{display:none}.sc{gap:6px}.ls{gap:4px}.ls li{padding:6px 10px}.lr li:nth-child(n+3),#sb li:nth-child(n+3){display:none}.wx>div{padding:5px 8px}.bar{display:none}.dg{grid-template-rows:auto minmax(0,1fr)}.sm{display:block;top:5px;right:8px}.sh{cursor:pointer}#sl{padding-right:70px}}
+@container (max-width:639px) and (max-height:300px){.dg{gap:6px}.sh{padding:6px 12px}#sl,#se{font-size:12px}#sn{font-size:18px}#sk{font-size:22px}.strip{display:none}.sc{gap:6px}.ls{gap:4px}.ls li{padding:6px 10px}.lr li:nth-child(n+3),#sb li:nth-child(n+3){display:none}.wx>div{padding:5px 8px}.bar{display:none}.dg{grid-template-rows:auto minmax(0,1fr)}.sm{display:block}.sh{cursor:pointer}}
 /* jendela pendek tetapi lebar (HP miring): perhentian di kiri, daftar di kanan */
 @container (min-width:640px) and (max-height:520px){.dg{grid-template-columns:minmax(260px,36%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.sh{grid-area:1/1;align-self:start}.sc{grid-area:1/2/3/3}.bar{grid-area:2/1}}
 </style></head><body>
@@ -195,7 +196,7 @@ select,.in{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14
 </section>
 
 <section id="drive" hidden aria-label="Perjalanan"><div class="dg">
-<div class="sh" id="sh"><button class="sm" id="menu2" type="button">Menu</button><p id="rest" role="alert" hidden></p><p id="sl"></p>
+<div class="sh" id="sh"><p id="rest" role="alert" hidden></p><div class="s0"><p id="sl"></p><button class="sm" id="menu2" type="button">Menu</button></div>
 <div class="sr"><h2 id="sn"></h2><b id="sk" class="num"></b></div><p id="se" class="num"></p><p id="sr1" class="num"></p>
 <div class="strip" id="strip" role="img" aria-label="Garis perjalanan"><i id="sf"></i><span id="sp" hidden></span></div><p id="sd"></p></div>
 <div class="sc" id="sc">

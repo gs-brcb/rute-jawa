@@ -75,6 +75,11 @@ def layani(route):
     return route.abort()
 
 def teks(g, i): return ' / '.join(g.locator(i).inner_text().split('\n'))
+def bebas(g):
+    # tanda Menu di kartu perhentian tidak boleh menimpa nama perhentian, jarak, atau baris di bawahnya
+    return g.evaluate('''() => { const m = document.getElementById('menu2').getBoundingClientRect();
+        return ['sn', 'sk', 'se', 'sr1'].every(i => { const r = document.getElementById(i).getBoundingClientRect();
+            return !r.width || !r.height || r.top >= m.bottom - .5 || r.bottom <= m.top || r.left >= m.right || r.right <= m.left }) }''')
 def kotak(g, i):
     b = g.locator(i).bounding_box(); return [round(b[k]) for k in ('x', 'y', 'width', 'height')]
 def tunggu(g, js, ms=20000):
@@ -154,12 +159,13 @@ try:
         print('  gulir otomatis, posisi gulir berturut-turut', gul)
         for t in (250, 220):
             g.set_viewport_size({'width': 384, 'height': t}); g.wait_for_timeout(300)
-            print(f'  sepertiga layar 384x{t} | perhentian', kotak(g, '.sh'), '| daftar', kotak(g, '#sc'), '| tombol bawah tersembunyi', not g.is_visible('.bar'), '| garis perjalanan tersembunyi', not g.is_visible('#strip'), '|', teks(g, '#sr1'))
+            print(f'  sepertiga layar 384x{t} | perhentian', kotak(g, '.sh'), '| daftar', kotak(g, '#sc'), '| tombol bawah tersembunyi', not g.is_visible('.bar'), '| garis perjalanan tersembunyi', not g.is_visible('#strip'), '| tanda Menu tidak menimpa jarak', bebas(g), '|', teks(g, '#sr1'))
             g.screenshot(path=os.path.join(OUT, f'f3-sepertiga-{t}.png'))
         print('  bagian pertama daftar |', g.locator('#sc h3').first.inner_text())
         g.click('#sn'); print('  ketuk kartu perhentian membuka menu', g.is_visible('#sheet'), '| navigasi di menu', 'destination=' in (g.get_attribute('#mnav', 'href') or '')); g.click('#mclose')
         g.set_viewport_size({'width': 384, 'height': 798}); g.click('#menu'); g.uncheck('#otombol'); g.click('#mclose'); g.wait_for_timeout(200)
-        print('  tombol bawah dimatikan di layar tinggi | tersembunyi', not g.is_visible('.bar'), '| tombol Menu kecil tampil', g.is_visible('#menu2')); g.screenshot(path=os.path.join(OUT, 'f4-tanpa-tombol.png'))
+        print('  tombol bawah dimatikan di layar tinggi | tersembunyi', not g.is_visible('.bar'), '| tombol Menu kecil tampil', g.is_visible('#menu2'), '| tidak menimpa jarak', bebas(g))
+        g.set_viewport_size({'width': 384, 'height': 367}); g.wait_for_timeout(300); print('  tombol bawah dimatikan di 384x367 | tanda Menu tidak menimpa jarak', bebas(g)); g.set_viewport_size({'width': 384, 'height': 798}); g.wait_for_timeout(200); g.screenshot(path=os.path.join(OUT, 'f4-tanpa-tombol.png'))
         g.click('#menu2'); g.check('#otombol'); g.click('#mclose'); print('  dinyalakan lagi | tampil', g.is_visible('.bar'))
         g.set_viewport_size({'width': 853, 'height': 384}); g.wait_for_timeout(300)
         print('  miring 853x384 | perhentian', kotak(g, '.sh'), '| daftar', kotak(g, '#sc'), '| tombol', kotak(g, '.bar')); g.screenshot(path=os.path.join(OUT, 'f2-miring.png'))

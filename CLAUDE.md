@@ -81,19 +81,23 @@ Susunan sepertiga layar dibuat 2 Januari 2027 karena pemilik mengeluh petunjuk G
 
 ## Keadaan sekarang (2 Januari 2027)
 
-Yang terbit: `rute-jawa-v6` (masih "Rute Trans Jawa"). Di kode tetapi belum terbit: `kawan-jalan-v8` (alur baru di atas). Versi `kawan-jalan-v7` (satu file, lima kota) tidak pernah terbit dan sudah digantikan.
+Yang terbit: `kawan-jalan-v11`. Versi `kawan-jalan-v7` (satu file, lima kota) tidak pernah terbit.
 
 Terbukti di komputer: `uji/uji.py` lulus seluruhnya; dengan data asli dan server rute asli, rencana Jakarta–Yogyakarta dan Jakarta–Surabaya tersusun benar.
 
-Terbukti di HP pemilik (Android 16, Xiaomi, Chrome) dengan versi lama, dan bagian kodenya tidak berubah: layar tetap menyala, layar terpisah 384×367 dengan Google Maps, hitungan posisi dan jam tiba dengan GPS tiruan.
+Terbukti di HP pemilik (Android 16, Xiaomi, Chrome) dengan GPS tiruan: profil dan rencana buatan pemilik (Pulo Gebang–Yogyakarta), layar tetap menyala, gulir otomatis, cuaca asli, hitungan posisi dan jam tiba, pergantian perhentian setelah berhenti di rest area, berdampingan dengan Google Maps yang sedang bernavigasi (jarak keduanya cocok), dan susunan sepertiga layar (jendela 441×232, Maps dua pertiga layar).
 
-Belum terbukti di HP: seluruh alur baru (profil, peta pemilih, rencana, tema), gulir otomatis, tombol Bacakan, lalu lintas TomTom dengan kunci asli, layanan berita, perjalanan sungguhan.
+Belum terbukti di HP: peta pemilih, tema, tombol Bacakan, tombol Navigasi, lalu lintas TomTom dengan kunci asli, layanan berita, perjalanan sungguhan.
+
+Pemilik mengubah lebar tampilan HP menjadi 441 dp (kerapatan 392) pada 2 Januari 2027 supaya petunjuk Google Maps lebih kecil; jendela layar terpisah sekarang sekitar 441×424 (setengah) atau 441×232 (sepertiga).
 
 Catatan dari pengujian di HP:
 
 - PWA di latar belakang tidak bisa mengambil data sampai tampil lagi.
 - GPS di browser berhenti saat aplikasi tertutup penuh, jadi PWA harus tetap terlihat.
 - Posisi lebih dari 30 km dari rute diperlakukan seperti belum ada GPS.
+- Perbandingan layar terpisah bisa diatur dari komputer: `adb shell wm shell SoScSplitScreen snapSplitToNextRatio 1` memberi jendela atas dua pertiga layar, `0` mengembalikannya.
+- `adb shell wm density` ditolak di HP ini (butuh WRITE_SECURE_SETTINGS).
 
 ## Cara kerja layar perjalanan
 
