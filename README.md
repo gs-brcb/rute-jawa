@@ -82,7 +82,8 @@ Kunci disimpan di HP saja, tidak di repositori. Paket gratis TomTom memberi 20.0
 - Tidak ada panduan belok. Untuk itu pakai tombol Navigasi Google Maps. Data kemacetan hanya ada di mode pendamping dengan kunci TomTom.
 - Peta menghadap utara, tidak berputar mengikuti arah mobil.
 - Perkiraan tiba dihitung dari sisa jarak dan kecepatan rata-rata, ditambah waktu istirahat yang dijadwalkan.
-- Kalau HP tidak mau berputar sendiri, aplikasi memutar tampilannya. Dalam keadaan itu peta tidak bisa digeser dengan jari; pakai tombol + dan −.
+- Mode mengemudi mengunci layar ke landscape. Kalau HP menolak, aplikasi memutar tampilannya; dalam keadaan itu peta tidak bisa digeser dengan jari, pakai tombol + dan −.
+- Supaya layar mengikuti posisi HP, buka Menu dan hilangkan centang Kunci layar ke landscape, lalu nyalakan putar-otomatis di HP. Saat HP tegak, berita pindah ke bawah peta.
 - Pilihan lokasi terbatas pada lima kota di atas. Tarif tol rute lewat Solo belum didata.
 - Tarif tol, harga BBM, dan info rest area dicek 1 Januari 2027.
 

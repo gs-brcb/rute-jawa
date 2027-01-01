@@ -54,6 +54,13 @@ try:
     h.click('#go');h.wait_for_timeout(1500);h.click('#mode');h.wait_for_timeout(500)
     print('G',h.evaluate('document.querySelector("#drive").className'),'|',h.inner_text('#dl'),'|',h.inner_text('#dn'),'|',h.inner_text('#dm'))
     h.screenshot(path=os.path.join(OUT,'r1.png'))
+    # kunci landscape dimatikan: tampilan ikut posisi HP, berita pindah ke bawah peta
+    h.click('#menu');h.click('label[for=orot]');h.click('#mclose');h.wait_for_timeout(400)
+    kotak='(()=>{const r=e=>{const b=document.querySelector(e).getBoundingClientRect();return [Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)]};return {kelas:document.querySelector("#drive").className,putar:document.querySelector("#drive").style.transform,peta:r(".mp"),pembatas:r("#dv"),berita:r(".nw"),arah:document.querySelector("#dv").getAttribute("aria-orientation")}})()'
+    print('N potret ikut HP',h.evaluate(kotak));h.screenshot(path=os.path.join(OUT,'r2.png'))
+    h.evaluate('document.fullscreenElement&&document.exitFullscreen()');h.wait_for_timeout(300)
+    h.set_viewport_size({'width':800,'height':390});h.wait_for_timeout(400);print('O diputar ke landscape',h.evaluate(kotak));h.screenshot(path=os.path.join(OUT,'r3.png'))
+    h.set_viewport_size({'width':390,'height':800});h.wait_for_timeout(300);h.click('#mode');h.wait_for_timeout(300);print('P potret peta penuh',h.evaluate(kotak)['kelas'],h.evaluate(kotak)['peta'])
     # mode pendamping di jendela layar terpisah (setengah layar HP), dengan kunci TomTom tiruan
     c3=b.new_context(viewport={'width':384,'height':400},has_touch=True,geolocation={'latitude':-6.55,'longitude':107.8},permissions=['geolocation'])
     s=c3.new_page();s.on('pageerror',lambda e:print('PAGEERR',e));s.route(lambda u:not u.startswith('http://localhost'),ext);s.goto(U);s.wait_for_timeout(800)

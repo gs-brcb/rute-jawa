@@ -29,16 +29,17 @@ p{margin:6px 0;max-width:65ch}a{color:var(--link)}
 .k{display:flex;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--line);padding:8px 0;cursor:pointer}.k input{flex:none;width:24px;height:24px;accent-color:#0057b8}.k:has(:checked){color:var(--soft);text-decoration:line-through}
 .set{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.set label{display:grid;gap:4px;flex:1 1 280px;font-weight:600}.set input{font:16px Overpass,system-ui,sans-serif;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}.set button{min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff}
 #drive{position:fixed;inset:0;z-index:2000;background:#04101f;color:#fff;color-scheme:dark;display:grid;grid-template-columns:var(--w,62%) 20px minmax(0,1fr);grid-template-rows:minmax(0,1fr);container-type:size;font-size:16px;line-height:1.35}
+#drive.port{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--w,62%) 20px minmax(0,1fr)}#drive.port .dv{cursor:row-resize}#drive.port .dv::before{inset:-12px 0}#drive.port .dv::after{left:calc(50% - 24px);top:8px;width:48px;height:4px}#drive.port .nw{padding-top:4px}#drive.full .mp{padding-right:max(10px,env(safe-area-inset-right))}
 #drive.side{grid-template-columns:minmax(0,1fr)}#drive.side .mp,#drive.side .dv,#drive.side .nw{display:none}
-#side{container-type:inline-size;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#side{container-type:inline-size;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .sh{background:#0b1b2e;border-radius:12px;padding:8px 12px}#sl{margin:0;color:#b3c6de;font-size:14px;max-width:none}#sn{margin:0;font-size:clamp(20px,6cqi,30px);line-height:1.1}#sm{margin:3px 0 0;font-size:clamp(18px,5cqi,26px);font-weight:800;line-height:1.1;max-width:none}#se{font-weight:600;color:#b3c6de;font-size:.68em}#sd{margin:2px 0 0;font-size:14px;color:#ffcf33;max-width:none}
 .sc{overflow:auto;scrollbar-width:none;display:grid;gap:12px;align-content:start}.sc h3{font-size:15px;color:#b3c6de;font-weight:600;margin:0 0 6px}
 .wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}.wx>div{background:#0b1b2e;border-radius:10px;padding:8px 10px;border-left:5px solid #7f9dbf}.wx small{display:block;color:#b3c6de;font-size:13px}.wx b{display:block;font-size:20px;line-height:1.2}.wx span{display:block;font-size:14px}.wx .w0{border-color:#4ccb8a}.wx .w1{border-color:#ffcf33}.wx .w2{border-color:#ff8a70}
 .src{margin:6px 0 0;font-size:12px;color:#b3c6de;max-width:none}.src a{color:#8ec5ff}
 #sb,#sst{list-style:none;margin:0;padding:0;display:grid;gap:6px}#sb li,#sst li{background:#0b1b2e;border-radius:10px;padding:8px 10px;font-size:15px}#sb small{display:block;color:#ffcf33;font-size:13px}#sb b{font-size:16px;line-height:1.25}#sst li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}#sst b{font-size:16px}
-@container (max-height:520px){#side{gap:6px;padding-top:6px}.sh{padding:6px 10px}#sl{font-size:13px}#sn{font-size:20px}#sm{font-size:18px}#sd{display:none}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}.wx{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wx>div{padding:6px 6px 6px 8px;border-left-width:4px}.wx small,.wx span{font-size:12px;line-height:1.25}.wx b{font-size:15px}.src{margin-top:4px}}
+@container (max-height:520px){#side{gap:6px;padding-top:max(6px,env(safe-area-inset-top))}.sh{padding:6px 10px}#sl{font-size:13px}#sn{font-size:20px}#sm{font-size:18px}#sd{display:none}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}.wx{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wx>div{padding:6px 6px 6px 8px;border-left-width:4px}.wx small,.wx span{font-size:12px;line-height:1.25}.wx b{font-size:15px}.src{margin-top:4px}}
 #drive.full{grid-template-columns:minmax(0,1fr)}#drive.full .dv,#drive.full .nw{display:none}#drive.rot{inset:auto;top:0;left:0;transform-origin:0 0}
-.mp{container-type:inline-size;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:8px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
+.mp{container-type:inline-size;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
 .mw{position:relative;min-height:0;border-radius:12px;overflow:hidden;background:#0b1b2e}#map{position:absolute;inset:0;z-index:0;background:#0b1b2e;font-family:Overpass,system-ui,sans-serif}
 #map.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
 .hud{position:absolute;z-index:2;left:8px;top:8px;max-width:min(68%,360px);background:rgba(4,16,31,.9);border-radius:12px;padding:8px 12px}
@@ -134,10 +135,10 @@ p{margin:6px 0;max-width:65ch}a{color:var(--link)}
 <button class="p" id="mclose">Kembali</button>
 <button id="mfull">Tampilan: peta penuh</button><button id="msplit">Tampilan: peta + berita</button><button id="mside">Tampilan: pendamping (tanpa peta)</button>
 <label for="odark"><input type="checkbox" id="odark">Peta gelap</label>
-<label for="orot"><input type="checkbox" id="orot">Putar layar ke landscape</label>
+<label for="orot"><input type="checkbox" id="orot">Kunci layar ke landscape</label>
 <label for="oauto"><input type="checkbox" id="oauto">Perbarui berita tiap 10 menit</label>
 <label for="ovoice"><input type="checkbox" id="ovoice">Bacakan judul berita baru</label>
-<button id="mfs">Layar penuh dan landscape</button>
+<button id="mfs">Layar penuh</button>
 <button id="reroute">Muat ulang garis rute</button>
 <button id="exit">Keluar mode mengemudi</button></div>
 <p id="fm" role="status"></p><p id="wk"></p></div>
@@ -297,7 +298,10 @@ const newsText=()=>'Berita rute. '+list().slice(0,4).map(n=>n.ruas+'. '+n.judul+
 
 // ---- tampilan mode mengemudi
 const rot=()=>S.rot&&S.mode!=='side'&&innerHeight>innerWidth&&innerWidth<=600;
-const fit=()=>{const d=$('drive'),r=rot();d.classList.toggle('rot',r);d.style.width=r?innerHeight+'px':'';d.style.height=r?innerWidth+'px':'';d.style.transform=r?`translateX(${innerWidth}px) rotate(90deg)`:'';
+// tanpa kunci landscape, layar ikut posisi HP: saat potret, berita pindah ke bawah peta
+const port=()=>!rot()&&S.mode==='split'&&innerHeight>innerWidth;
+const lockO=async()=>{if(!S.rot){try{screen.orientation.unlock()}catch{}return'Layar mengikuti posisi HP.'}try{await screen.orientation.lock('landscape');return'Landscape terkunci.'}catch{return'HP menolak dikunci ke landscape, jadi tampilan diputar oleh aplikasi.'}};
+const fit=()=>{const d=$('drive'),r=rot();d.classList.toggle('rot',r);d.classList.toggle('port',port());$('dv').setAttribute('aria-orientation',port()?'horizontal':'vertical');d.style.width=r?innerHeight+'px':'';d.style.height=r?innerWidth+'px':'';d.style.transform=r?`translateX(${innerWidth}px) rotate(90deg)`:'';
 if(map){map.invalidateSize();for(const h of[map.dragging,map.touchZoom,map.doubleClickZoom])r?h.disable():h.enable()}};
 const layout=()=>{const d=$('drive');d.classList.toggle('full',S.mode==='full');d.classList.toggle('side',S.mode==='side');$('side').hidden=S.mode!=='side';d.style.setProperty('--w',S.w+'%');$('dv').setAttribute('aria-valuenow',Math.round(S.w));$('mode').textContent=S.mode==='full'?'Berita':'Peta penuh';
 $('orot').checked=S.rot;$('oauto').checked=S.auto;$('ovoice').checked=S.voice;$('odark').checked=S.dark;$('map').classList.toggle('dark',S.dark);flw();fit()};
@@ -325,7 +329,7 @@ $('dep').addEventListener('change',()=>{S.dep=+$('dep').value;render()});
 $('go2').addEventListener('click',()=>{S.mode='side';persist();wake();location.hash='mengemudi'});
 $('tt').value=S.tt;$('ttf').addEventListener('submit',e=>{e.preventDefault();const v=$('tt').value.trim();if(v&&!/^[\w-]{16,80}$/.test(v)){$('ttm').textContent='Kunci tidak dikenali. Salin ulang dari halaman TomTom, tanpa spasi.';return}S.tt=v;TF=null;tfErr='';tfTry=0;persist();$('ttm').textContent=v?'Tersimpan di perangkat ini. Lalu lintas tampil di mode pendamping.':'Dihapus. Bagian lalu lintas disembunyikan.'});
 $('sfresh').addEventListener('click',()=>{loadWx(true);loadTf(true);if(S.api)loadNews()});$('smap').addEventListener('click',()=>setMode('full'));$('mside').addEventListener('click',()=>setMode('side'));
-$('go').addEventListener('click',()=>{if(S.mode==='side')S.mode='full';try{const p=document.documentElement.requestFullscreen?.();p?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch{}wake();location.hash='mengemudi'});
+$('go').addEventListener('click',()=>{if(S.mode==='side')S.mode='full';try{const p=document.documentElement.requestFullscreen?.();p?.then(()=>lockO()).then(()=>setTimeout(fit,300)).catch(()=>{})}catch{}wake();location.hash='mengemudi'});
 $('api').value=S.api;$('apif').addEventListener('submit',e=>{e.preventDefault();const v=$('api').value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){$('apim').textContent='Alamat harus diawali https://';return}S.api=v;S.news=v?S.news:null;persist();$('apim').textContent=v?'Tersimpan. Memuat berita…':'Dihapus. Daftar kembali ke berita bawaan.';showNews();if(v)loadNews().then(()=>{$('apim').textContent=S.news?'Tersimpan dan berita berhasil dimuat.':'Tersimpan, tetapi berita belum bisa dimuat.'})});
 $('fresh').addEventListener('click',loadNews);$('nfresh').addEventListener('click',loadNews);
 if(window.speechSynthesis){$('read').hidden=$('nsay').hidden=false;label()}
@@ -335,15 +339,17 @@ $('np').addEventListener('click',()=>{nI--;hold=Date.now()+6e4;card()});$('nx').
 $('flw').addEventListener('click',()=>{S.follow=!S.follow;flw();persist();if(!map)return;if(S.follow&&G)map.setView(G.ll,15);else if(RT)map.fitBounds(L.latLngBounds(RT.pts),{padding:[24,24]})});
 $('zin').addEventListener('click',()=>map?.zoomIn());$('zout').addEventListener('click',()=>map?.zoomOut());
 $('mode').addEventListener('click',()=>setMode(S.mode==='full'?'split':'full'));$('mfull').addEventListener('click',()=>setMode('full'));$('msplit').addEventListener('click',()=>setMode('split'));
-for(const i of['menu','menu2'])$(i).addEventListener('click',()=>{$('fm').textContent=[G?'Akurasi GPS sekitar '+Math.round(G.acc)+' m.':gerr||'Menunggu sinyal GPS.',RT&&RT.exact?'Garis rute sesuai jalan.':'Garis rute masih perkiraan.',document.fullscreenElement?'Layar penuh aktif.':'Layar penuh belum aktif.',rot()?'Tampilan diputar oleh aplikasi, peta tidak bisa digeser.':'',navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');$('sheet').hidden=false;$('mclose').focus()});
+for(const i of['menu','menu2'])$(i).addEventListener('click',()=>{$('fm').textContent=[G?'Akurasi GPS sekitar '+Math.round(G.acc)+' m.':gerr||'Menunggu sinyal GPS.',RT&&RT.exact?'Garis rute sesuai jalan.':'Garis rute masih perkiraan.',document.fullscreenElement?'Layar penuh aktif.':'Layar penuh belum aktif.',rot()?'Tampilan diputar oleh aplikasi, peta tidak bisa digeser.':S.rot?'':'Layar mengikuti posisi HP.',navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');$('sheet').hidden=false;$('mclose').focus()});
 $('mclose').addEventListener('click',()=>{$('sheet').hidden=true;$(S.mode==='side'?'menu2':'menu').focus()});
 $('exit').addEventListener('click',()=>{location.hash='rencana'});
-$('mfs').addEventListener('click',async()=>{const m=[];try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();m.push('Layar penuh aktif.')}catch{m.push('Layar penuh ditolak HP.')}try{await screen.orientation.lock('landscape');m.push('Landscape terkunci.')}catch{m.push('HP menolak dikunci ke landscape, jadi tampilan diputar oleh aplikasi.')}$('fm').textContent=m.join(' ');setTimeout(fit,300)});
+$('mfs').addEventListener('click',async()=>{const m=[];try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();m.push('Layar penuh aktif.')}catch{m.push('Layar penuh ditolak HP.')}m.push(await lockO());$('fm').textContent=m.join(' ');setTimeout(fit,300)});
 $('reroute').addEventListener('click',async()=>{$('fm').textContent='Memuat garis rute…';await loadRoute(true);$('fm').textContent=RT.exact?'Garis rute sesuai jalan berhasil dimuat.':'Belum berhasil. Garis perkiraan masih dipakai.'});
-for(const[i,k]of[['orot','rot'],['oauto','auto'],['ovoice','voice'],['odark','dark']])$(i).addEventListener('change',()=>{S[k]=$(i).checked;persist();layout()});
+for(const[i,k]of[['orot','rot'],['oauto','auto'],['ovoice','voice'],['odark','dark']])$(i).addEventListener('change',async()=>{S[k]=$(i).checked;persist();if(k==='rot'&&S.mode!=='side'&&(!S.rot||document.fullscreenElement)){$('fm').textContent=await lockO();setTimeout(fit,300)}layout()});
 const dv=$('dv'),setW=w=>{S.w=Math.min(75,Math.max(35,w));layout()};
-dv.addEventListener('pointerdown',e=>{dv.setPointerCapture(e.pointerId);const mv=x=>setW((rot()?x.clientY/innerHeight:x.clientX/innerWidth)*100),up=()=>{dv.removeEventListener('pointermove',mv);persist()};dv.addEventListener('pointermove',mv);dv.addEventListener('pointerup',up,{once:true});dv.addEventListener('pointercancel',up,{once:true})});
-dv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){setW(S.w+(e.key==='ArrowLeft'?-3:3));persist();e.preventDefault()}});
+dv.addEventListener('pointerdown',e=>{dv.setPointerCapture(e.pointerId);const mv=x=>setW((rot()||port()?x.clientY/innerHeight:x.clientX/innerWidth)*100),up=()=>{dv.removeEventListener('pointermove',mv);persist()};dv.addEventListener('pointermove',mv);dv.addEventListener('pointerup',up,{once:true});dv.addEventListener('pointercancel',up,{once:true})});
+dv.addEventListener('keydown',e=>{if(/^Arrow/.test(e.key)){setW(S.w+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-3:3));persist();e.preventDefault()}});
+// kalau layar penuh berakhir (tombol kembali, dialog izin), kunci landscape ikut dilepas supaya layar tidak tertahan miring
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)try{screen.orientation.unlock()}catch{}setTimeout(fit,300)});
 addEventListener('hashchange',route);addEventListener('resize',()=>open()&&fit());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&open()){tick(true);if(!wl)wake()}});
 setInterval(()=>tick(true),10000);setInterval(()=>{if(open()&&S.mode==='split'&&Date.now()>hold&&!talking&&$('sheet').hidden){nI++;card()}},20000);

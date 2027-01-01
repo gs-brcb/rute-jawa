@@ -1,6 +1,6 @@
 // Service worker: menyimpan aplikasi dan gambar peta yang pernah dilihat supaya tetap tampil saat sinyal hilang.
 // Naikkan angka versi setiap kali file aplikasi diubah.
-const V = 'rute-jawa-v4', PETA = 'rute-jawa-peta';
+const V = 'rute-jawa-v5', PETA = 'rute-jawa-peta';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'leaflet/leaflet.js', 'leaflet/leaflet.css', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

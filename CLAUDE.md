@@ -34,6 +34,13 @@ Ditemukan salah di HP, sudah diperbaiki di kode tetapi belum terbit (belum di-pu
 - Panel berita paling sempit (pembatas 75%) mendorong tombol keluar layar kalau teks beritanya panjang. Sebabnya baris grid `#drive` ikut tinggi isi; sekarang `grid-template-rows:minmax(0,1fr)`.
 - Posisi jauh dari rute (lebih dari 30 km) dulu tampil seolah 550 m dari tujuan. Sekarang diperlakukan seperti belum ada GPS.
 
+Orientasi (sudah dibuat, belum terbit saat catatan ini ditulis):
+
+- Centang menu "Kunci layar ke landscape" (`S.rot`, bawaan menyala) menentukan `lockO()`: menyala berarti `screen.orientation.lock('landscape')` dengan putaran CSS sebagai cadangan; mati berarti kunci dilepas dan layar ikut posisi HP.
+- Tanpa kunci dan saat HP tegak, mode peta + berita memakai kelas `#drive.port`: peta di atas, berita di bawah, pembatas digeser naik-turun. Terbukti di HP lewat salinan lokal (`adb reverse` ke server lokal, dibuka di tab Chrome).
+- Kunci landscape dilepas saat layar penuh berakhir (`fullscreenchange`), karena di Chrome HP kunci sempat tertahan setelah layar penuh ditutup dialog izin.
+- Belum terbukti: layar benar-benar berputar saat HP diputar. Putar-otomatis HP mati, dan `settings put` ditolak HP (WRITE_SETTINGS), jadi harus dicoba pemilik dengan memutar HP.
+
 Belum terbukti:
 
 - Layanan berita Apps Script dan RSS Google News. Pemilik belum memasangnya.
