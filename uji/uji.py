@@ -69,6 +69,7 @@ try:
     print('alamat',[u.split('?')[0][-40:]+' '+urllib.parse.unquote(u.split('?')[1])[:70] for u in minta if 'open-meteo' in u or 'osrm' in u][:4],'| tomtom',sum('tomtom' in u for u in minta))
     s.screenshot(path=os.path.join(OUT,'s1.png'))
     s.set_viewport_size({'width':430,'height':384});s.wait_for_timeout(400);s.screenshot(path=os.path.join(OUT,'s2.png'))
+    s.set_viewport_size({'width':384,'height':367});s.wait_for_timeout(400);s.screenshot(path=os.path.join(OUT,'s3.png'));print('setengah layar HP, tinggi kartu cuaca+lalin',s.evaluate('[...document.querySelectorAll("#side .wx")].map(e=>Math.round(e.getBoundingClientRect().height))'),'ruang gulir',s.evaluate('document.querySelector(".sc").clientHeight'))
     c3.set_geolocation({'latitude':-6.9578,'longitude':110.0147});s.wait_for_timeout(7000)
     print('J',s.inner_text('#sl'),'|',s.inner_text('#sn'),'|',s.inner_text('#sm'),'| cuaca',s.inner_text('#wx').replace('\n',' / ')[:90],'| berita',s.inner_text('#sb').replace('\n',' / ')[:80])
     c3.set_geolocation({'latitude':-8.65,'longitude':115.2});s.wait_for_timeout(2500);print('K jauh',s.inner_text('#sl'),'|',s.inner_text('#sn'),'|',s.inner_text('#sm'))
