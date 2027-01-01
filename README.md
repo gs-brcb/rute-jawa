@@ -55,7 +55,8 @@ Rencana tersimpan di HP, jadi tetap ada walau aplikasi ditutup atau sinyal hilan
 
 1. Tekan **Mulai perjalanan**.
 2. Buka daftar aplikasi terakhir di HP, tekan lama Kawan Jalan, pilih Layar terpisah, lalu pilih Google Maps untuk separuh layar lainnya.
-3. Biarkan Kawan Jalan tetap terlihat. GPS di browser berhenti kalau aplikasinya tertutup penuh.
+3. Kalau petunjuk Google Maps menutupi mobil dan rutenya, geser garis pemisah supaya Maps mendapat dua pertiga layar. Kawan Jalan otomatis berganti ke susunan ringkas.
+4. Biarkan Kawan Jalan tetap terlihat. GPS di browser berhenti kalau aplikasinya tertutup penuh.
 
 Yang tampil, dihitung dari posisi sekarang:
 

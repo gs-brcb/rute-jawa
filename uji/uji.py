@@ -152,6 +152,10 @@ try:
         gul = []
         for _ in range(5): g.wait_for_timeout(8300); gul.append(round(g.eval_on_selector('#sc', 'e=>e.scrollTop')))
         print('  gulir otomatis, posisi gulir berturut-turut', gul)
+        for t in (250, 220):
+            g.set_viewport_size({'width': 384, 'height': t}); g.wait_for_timeout(300)
+            print(f'  sepertiga layar 384x{t} | perhentian', kotak(g, '.sh'), '| daftar', kotak(g, '#sc'), '| tombol', kotak(g, '.bar'), '| garis perjalanan tersembunyi', not g.is_visible('#strip'), '| butir rest area tampil', g.locator('#sra li:visible').count())
+            g.screenshot(path=os.path.join(OUT, f'f3-sepertiga-{t}.png'))
         g.set_viewport_size({'width': 853, 'height': 384}); g.wait_for_timeout(300)
         print('  miring 853x384 | perhentian', kotak(g, '.sh'), '| daftar', kotak(g, '#sc'), '| tombol', kotak(g, '.bar')); g.screenshot(path=os.path.join(OUT, 'f2-miring.png'))
         g.set_viewport_size({'width': 384, 'height': 798})

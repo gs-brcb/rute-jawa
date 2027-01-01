@@ -73,7 +73,9 @@ Tema: `:root` gelap, `:root[data-tema=terang]` terang, dan `@media (prefers-colo
 
 Huruf Overpass dengan angka sama lebar (`.num`). Titik tengah "·" di Overpass tidak punya lebar; pakai "•". Sudut hanya tiga macam: 20 px (panel), 14 px (kartu dan kolom isian), dan bulat penuh (tombol). Jangan memakai gradien, bayangan, kaca buram, emoji, atau warna hijau pada tombol.
 
-Layar perjalanan punya tiga susunan lewat kueri kontainer pada `#drive`: tinggi; setinggi 520 px ke bawah (layar terpisah, misalnya 384×367, empat kartu cuaca sebaris); pendek tetapi lebar 640 px ke atas (HP miring, kartu perhentian dan tombol di kiri, daftar di kanan).
+Layar perjalanan punya empat susunan lewat kueri kontainer pada `#drive`: tinggi; setinggi 520 px ke bawah (layar terpisah setengah-setengah, misalnya 384×367, empat kartu cuaca sebaris); setinggi 300 px ke bawah (sepertiga layar, misalnya 384×250: tanpa garis perjalanan, paling banyak dua butir per daftar, tombol 40 px); pendek tetapi lebar 640 px ke atas (HP miring, kartu perhentian dan tombol di kiri, daftar di kanan).
+
+Susunan sepertiga layar dibuat 2 Januari 2027 karena pemilik mengeluh petunjuk Google Maps terlalu besar di layar setengah-setengah sampai mobil dan rutenya tertutup. Ukuran tulisan Maps tidak bisa diubah dari sini; jalan keluarnya memberi Maps dua pertiga layar.
 
 ## Keadaan sekarang (2 Januari 2027)
 

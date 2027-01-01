@@ -1,6 +1,6 @@
 // Service worker: menyimpan file aplikasi supaya tetap terbuka saat sinyal hilang.
 // Naikkan angka versi setiap kali file aplikasi diubah.
-const V = 'kawan-jalan-v8';
+const V = 'kawan-jalan-v9';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'data/tol.json', 'data/kendaraan.json', 'leaflet/leaflet.js', 'leaflet/leaflet.css'];
 
