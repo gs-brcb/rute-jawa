@@ -18,32 +18,38 @@ Push ke `main` langsung mengubah aplikasi yang terpasang di HP. Jangan push tanp
 - `berita/Code.gs`: layanan berita Google Apps Script, dipasang terpisah oleh pemilik. Tidak ikut terbit sebagai bagian aplikasi.
 - `uji/uji.py`: uji otomatis dengan Playwright dan GPS tiruan.
 
-Di dalam skrip `index.html`: `PL` daftar kota, `RA` rest area per arah (`1` ke timur, `-1` ke Jakarta), `R` garis cadangan kasar, `build()` menyusun jadwal, `tick()` memperbarui tampilan mode mengemudi, `loadRoute()` mengambil garis rute, `loadNews()` mengambil berita.
+Di dalam skrip `index.html`: `PL` daftar kota, `RA` rest area per arah (`1` ke timur, `-1` ke Jakarta), `R` garis cadangan kasar, `build()` menyusun jadwal, `tick()` memperbarui tampilan mode mengemudi, `loadRoute()` mengambil garis rute, `loadNews()` mengambil berita, `side()` mengisi mode pendamping.
 
-## Keadaan sekarang (1 Januari 2027)
+## Keadaan sekarang (1 Januari 2027, sore)
 
-Sudah terbukti di HP pemilik (Android, Chrome, dipasang ke layar utama):
+Terbukti di HP pemilik (Android, Chrome, dipasang ke layar utama), versi `rute-jawa-v2` yang terbit:
 
 - Peta OpenStreetMap tampil, garis rute tampil, titik posisi GPS terbaca, panel berita tampil.
+- Layar penuh dan landscape: HP berputar sendiri (`screen.orientation.lock` berhasil, walau putar-otomatis HP mati). Menu melaporkan "Layar penuh aktif. Landscape terkunci." Putaran CSS (`#drive.rot`) tidak terpakai.
+- Layar tetap menyala: HP didiamkan 2,5 menit dengan batas mati layar 2 menit, layar tetap hidup.
 
-Belum terbukti di HP:
+Ditemukan salah di HP, sudah diperbaiki di kode tetapi belum terbit (belum di-push) dan belum diuji di HP:
 
-- Layar berputar sendiri ke landscape. Pada percobaan pertama HP tidak berputar, jadi aplikasi memutar tampilannya dengan CSS (`#drive.rot`). Dalam keadaan itu peta tidak bisa digeser dengan jari. Menu punya tombol "Layar penuh dan landscape" yang melaporkan hasil `requestFullscreen` dan `screen.orientation.lock`; baca laporan itu dulu sebelum menebak penyebabnya.
-- Layar tetap menyala (`navigator.wakeLock`).
-- Garis rute dari server OSRM benar-benar mengikuti jalan tol, bukan jalan biasa.
+- Garis rute OSRM keluar tol di Pejagan lalu lewat Purwokerto–Kebumen (523 km). Sekarang `loadRoute()` memakai rest area sebagai titik lewat; hasilnya 560 km dan lewat Pemalang, Semarang, Salatiga. Simpanan di HP pindah ke kunci `rute2-…`, simpanan lama dihapus.
+- Panel berita paling sempit (pembatas 75%) mendorong tombol keluar layar kalau teks beritanya panjang. Sebabnya baris grid `#drive` ikut tinggi isi; sekarang `grid-template-rows:minmax(0,1fr)`.
+- Posisi jauh dari rute (lebih dari 30 km) dulu tampil seolah 550 m dari tujuan. Sekarang diperlakukan seperti belum ada GPS.
+
+Belum terbukti:
+
 - Layanan berita Apps Script dan RSS Google News. Pemilik belum memasangnya.
-- Perbaikan tampilan panel sempit (commit kedua) baru diuji di simulasi.
+- Lalu lintas TomTom dengan kunci asli. Baru diuji dengan jawaban tiruan.
 
-## Yang diminta pemilik berikutnya: mode pendamping
+## Mode pendamping (sudah dibuat, belum terbit)
 
-Pemilik ingin memakai dua aplikasi berdampingan: Google Maps untuk navigasi, PWA ini untuk informasi. PWA tidak perlu peta di mode itu. Isinya, berdasarkan posisi sekarang dan beberapa km ke depan:
+Untuk dua aplikasi berdampingan: Google Maps untuk navigasi, PWA ini untuk informasi, tanpa peta. Masuk lewat tombol "Mode pendamping" di halaman awal atau "Tampilan: pendamping" di menu (`S.mode==='side'`, elemen `#side`). Mode ini tidak meminta layar penuh, tidak mengunci landscape, dan tidak memutar tampilan, supaya bisa dipakai di layar terpisah Android.
 
-1. Berita di ruas depan. Sumbernya sudah ada (`loadNews()`), tinggal disaring menurut posisi.
-2. Cuaca di posisi sekarang dan di sekitar 25, 50, dan 100 km ke depan, pada jam mobil diperkirakan lewat di sana. Rencana sumber: Open-Meteo (gratis untuk pemakaian nonkomersial, tanpa kunci API, wajib mencantumkan sumber).
-3. Kecepatan lalu lintas di beberapa titik ke depan. Rencana sumber: TomTom Traffic, aktif hanya kalau pemilik menempel kunci API di pengaturan. Tanpa kunci, bagian ini disembunyikan.
-4. Rest area berikutnya, sisa jarak, dan perkiraan tiba (sudah ada di `tick()`).
+- `side()` dipanggil di akhir `tick()`; menyalin teks perhentian berikutnya dari HUD, lalu mengisi cuaca, lalu lintas, berita, dan daftar perhentian.
+- Cuaca: `loadWx()` ke Open-Meteo untuk titik `CUACA_KM` di depan, satu permintaan untuk semua titik, diambil lagi tiap 30 menit atau 10 km. Nilai yang ditampilkan adalah jam perkiraan lewat (`eta()`, termasuk istirahat terjadwal). Koordinat dibulatkan dua desimal.
+- Lalu lintas: `loadTf()` ke TomTom Flow Segment Data untuk titik `LALIN_KM`, hanya kalau `S.tt` terisi dan garis rute sesuai jalan. Diambil lagi tiap 5 menit atau 5 km. Paket gratis 20.000 permintaan per bulan.
+- Berita: `ahead()` menyaring 100 km ke depan menurut kilometer tol.
+- Sudah diuji di komputer dengan `uji/uji.py` (jawaban tiruan) dan sekali dengan server OSRM dan Open-Meteo asli. Belum diuji di HP dan belum diuji di layar terpisah sungguhan.
 
-Syarat: PWA harus tetap terlihat di layar (layar terpisah Android), karena GPS di browser berhenti saat aplikasi tertutup penuh.
+GPS di browser berhenti saat aplikasi tertutup penuh, jadi PWA harus tetap terlihat.
 
 ## Batasan yang disengaja
 
@@ -64,10 +70,10 @@ Di komputer:
 
 ```
 pip install playwright && playwright install chromium
-python3 uji/uji.py
+python3 uji/uji.py        # di Windows: python uji\uji.py
 ```
 
-Uji itu menjalankan server lokal, memalsukan GPS, server rute, dan layanan berita, lalu mencetak isi layar di beberapa titik rute. Gambar peta diblokir di uji, jadi peta kosong di tangkapan layarnya.
+Uji itu menjalankan server lokal, memalsukan GPS, server rute, layanan berita, cuaca, dan lalu lintas, lalu mencetak isi layar di beberapa titik rute. Gambar peta diblokir di uji, jadi peta kosong di tangkapan layarnya.
 
 Di HP lewat `adb` (USB debugging harus menyala dan sudah diizinkan di HP):
 
@@ -79,6 +85,8 @@ adb shell am start -a android.intent.action.VIEW -d "https://gs-brcb.github.io/r
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 ```
 
-Setelah perintah terakhir, `http://localhost:9222/json` di komputer menampilkan tab Chrome di HP, dan pesan galat PWA bisa dibaca lewat protokol DevTools.
+Di HP ini (Xiaomi) `adb shell input tap` ditolak selama "USB debugging (Security settings)" di Opsi Pengembang mati. Ketukan di dalam halaman PWA bisa dikirim lewat protokol DevTools (`Input.dispatchTouchEvent`).
+
+Setelah perintah `adb forward`, `http://localhost:9222/json` di komputer menampilkan tab Chrome di HP, dan pesan galat PWA bisa dibaca lewat protokol DevTools.
 
 Minta izin pemilik sebelum mengetuk apa pun di luar PWA ini. HP itu HP pribadi.

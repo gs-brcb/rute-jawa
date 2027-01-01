@@ -6,6 +6,7 @@ Aplikasi web yang bisa dipasang di HP untuk perjalanan tol Jakarta–Cirebon–S
 - Mode mengemudi: peta dengan titik GPS langsung, garis rute, perhentian berikutnya, sisa jarak, dan perkiraan tiba.
 - Dua tampilan: peta penuh, atau peta + berita dengan pembatas yang bisa digeser.
 - Berita rute bisa diperbarui otomatis dan dibacakan.
+- Mode pendamping: tanpa peta, untuk dipakai berdampingan dengan Google Maps. Isinya cuaca, lalu lintas, dan berita di depan, serta perhentian berikutnya.
 
 ## Isi folder
 
@@ -51,10 +52,34 @@ Tanpa langkah ini, aplikasi hanya menampilkan berita bawaan dan tombol ke Google
 
 Layanan ini membaca RSS Google News per ruas tol dan menyimpan hasilnya 5 menit. Kata kunci dan ruas bisa diubah di bagian atas `Code.gs`. Setelah mengubah kode, buat deployment versi baru.
 
+## Mode pendamping
+
+Untuk memakai Google Maps sebagai navigasi dan aplikasi ini sebagai papan informasi:
+
+1. Buka aplikasi ini, lalu tekan Mode pendamping.
+2. Buka daftar aplikasi terakhir di HP, tekan lama aplikasi ini, pilih Layar terpisah, lalu pilih Google Maps untuk separuh layar lainnya.
+3. Biarkan aplikasi ini tetap terlihat. GPS di browser berhenti kalau aplikasinya tertutup penuh.
+
+Yang tampil, dihitung dari posisi sekarang:
+
+- Cuaca di posisi sekarang dan sekitar 25, 50, dan 100 km di depan, pada jam mobil diperkirakan lewat di sana. Diperbarui tiap 30 menit atau tiap 10 km.
+- Lalu lintas di 5, 15, 30, dan 60 km di depan: kecepatan sekarang dibanding kecepatan biasanya. Hanya tampil kalau kunci TomTom diisi (lihat di bawah). Diperbarui tiap 5 menit atau tiap 5 km.
+- Berita untuk 100 km ke depan.
+- Semua perhentian berikutnya dengan sisa jarak dan perkiraan tiba.
+
+Tanpa sinyal GPS, atau kalau posisi lebih dari 30 km dari rute, semuanya dihitung dari titik awal.
+
+### Lalu lintas TomTom (opsional, gratis)
+
+1. Daftar di <https://developer.tomtom.com> dan buat kunci API (API key).
+2. Di aplikasi, buka Pengaturan lalu lintas, tempel kuncinya, lalu Simpan.
+
+Kunci disimpan di HP saja, tidak di repositori. Paket gratis TomTom memberi 20.000 permintaan per bulan untuk data ini; satu perjalanan Jakarta–Jogja memakai sekitar 500.
+
 ## Batasan
 
 - GPS hanya jalan selama aplikasi terbuka dan layar menyala. Aplikasi meminta layar tetap menyala, tetapi tidak semua HP mengizinkan.
-- Tidak ada panduan belok dan tidak ada data kemacetan langsung. Untuk itu pakai tombol Navigasi Google Maps.
+- Tidak ada panduan belok. Untuk itu pakai tombol Navigasi Google Maps. Data kemacetan hanya ada di mode pendamping dengan kunci TomTom.
 - Peta menghadap utara, tidak berputar mengikuti arah mobil.
 - Perkiraan tiba dihitung dari sisa jarak dan kecepatan rata-rata, ditambah waktu istirahat yang dijadwalkan.
 - Kalau HP tidak mau berputar sendiri, aplikasi memutar tampilannya. Dalam keadaan itu peta tidak bisa digeser dengan jari; pakai tombol + dan −.
@@ -63,13 +88,15 @@ Layanan ini membaca RSS Google News per ruas tol dan menyimpan hasilnya 5 menit.
 
 ## Mengubah aplikasi
 
-- Angka yang sering berubah ada di bagian atas skrip `index.html`: `HARGA_BBM`, `KM_PER_LITER`, `TILES`, `ROUTER`.
+- Angka yang sering berubah ada di bagian atas skrip `index.html`: `HARGA_BBM`, `KM_PER_LITER`, `TILES`, `ROUTER`, `CUACA`, `LALIN`, dan jarak titik cek `CUACA_KM` serta `LALIN_KM`.
 - Daftar kota ada di `PL`, rest area di `RA`.
-- Setiap kali mengubah file, naikkan versi di baris pertama `sw.js` (`rute-jawa-v1` menjadi `v2`) supaya HP mengambil versi baru.
+- Setiap kali mengubah file, naikkan versi di baris pertama `sw.js` (misalnya `rute-jawa-v3` menjadi `v4`) supaya HP mengambil versi baru.
 
 ## Sumber dan lisensi pihak lain
 
 - Gambar peta: © kontributor OpenStreetMap, dari `tile.openstreetmap.org`. Server ini gratis untuk pemakaian ringan saja; jangan mengunduh peta secara massal. Untuk pemakaian berat, ganti `TILES` ke penyedia lain.
-- Garis rute: server demo OSRM (`router.project-osrm.org`), tanpa jaminan selalu tersedia. Hasilnya disimpan di HP, jadi hanya diunduh sekali per rute.
+- Garis rute: server demo OSRM (`router.project-osrm.org`), tanpa jaminan selalu tersedia. Hasilnya disimpan di HP, jadi hanya diunduh sekali per rute. Rest area dipakai sebagai titik lewat supaya garisnya tetap di jalan tol.
 - Pustaka peta: Leaflet, lisensi BSD-2 (lihat `leaflet/LICENSE`).
+- Cuaca: [Open-Meteo.com](https://open-meteo.com/), lisensi CC BY 4.0, gratis untuk pemakaian nonkomersial. Posisi dikirim dengan pembulatan sekitar 1 km.
+- Lalu lintas: © TomTom, lewat kunci API milik Anda sendiri.
 - Berita: judul dan tautan dari RSS Google News; isi berita tetap di situs medianya.
