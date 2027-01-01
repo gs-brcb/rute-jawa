@@ -1,359 +1,213 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rute Trans Jawa</title>
-<meta name="description" content="Rencana perjalanan tol Trans Jawa dengan peta GPS langsung dan berita rute.">
-<meta name="theme-color" content="#0057b8">
+<title>Kawan Jalan</title>
+<meta name="description" content="Perencana dan pendamping perjalanan tol di Pulau Jawa: rute tol, tarif, rest area, SPBU dan SPKLU sesuai mobil Anda, lalu cuaca, lalu lintas, dan berita di depan saat berjalan.">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<script>/* tema dipasang sebelum halaman digambar supaya tidak berkedip */try{var t=JSON.parse(localStorage.getItem('rute-jawa')||'{}').tema;if(t==='gelap'||t==='terang')document.documentElement.dataset.tema=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#071a33);--ink:light-dark(#10233b,#eef5ff);--soft:light-dark(#4a5d75,#b3c6de);--line:light-dark(#cfdbe9,#274566);--blue:light-dark(#0057b8,#0b4c97);--link:light-dark(#0057b8,#8ec5ff);--hot:light-dark(#c9341a,#ff8a70)}
+/* Warna: satu dasar, permukaan satu tingkat berbeda, tanpa garis tepi dan bayangan pada kartu.
+   Hijau (--ac) hanya untuk garis perjalanan; kuning dan merah hanya untuk data yang perlu diwaspadai.
+   --pb/--pt: tombol utama (kebalikan dari dasar). Tema terang memakai nilai di bawahnya. */
+:root{color-scheme:dark;--g:#000;--s:#111;--r:#222;--n:#2a2a2a;--ct:#444;--tx:#fff;--mu:#b4b4b4;--fa:#949494;--ac:#45c986;--wa:#e5a93b;--ba:#f0616d;--wb:#2b2414;--pb:#fff;--pt:#000;--f:Overpass,system-ui,sans-serif}
+:root[data-tema=terang]{color-scheme:light;--g:#fff;--s:#f1f1f1;--r:#e2e2e2;--n:#d6d6d6;--ct:#8c8c8c;--tx:#000;--mu:#454545;--fa:#636363;--ac:#0f8a50;--wa:#8a5200;--ba:#c21f35;--wb:#fbeccb;--pb:#000;--pt:#fff}
+@media (prefers-color-scheme:light){:root:not([data-tema]){color-scheme:light;--g:#fff;--s:#f1f1f1;--r:#e2e2e2;--n:#d6d6d6;--ct:#8c8c8c;--tx:#000;--mu:#454545;--fa:#636363;--ac:#0f8a50;--wa:#8a5200;--ba:#c21f35;--wb:#fbeccb;--pb:#000;--pt:#fff}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
-.band{padding:32px max(5vw,16px,env(safe-area-inset-left))}.in{max-width:920px;margin:auto}
-h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
-h2{font-size:26px;line-height:1.15;margin:0 0 16px;font-weight:800}h3{font-size:20px;line-height:1.2;margin:0}
-p{margin:6px 0;max-width:65ch}a{color:var(--link)}
-.blue{background:var(--blue);color:#fff}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:8px;border:0;background:#fff;color:#0057b8;font-weight:800;text-decoration:none}
-.btn.alt{background:transparent;color:#fff;border:2px solid #fff}button{font:800 17px/1.2 Overpass,system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.6}[hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+body{margin:0;background:var(--g);color:var(--tx);font:16px/1.5 var(--f);overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:var(--tx)}button,select,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.6}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.hero svg{display:block;width:100%;height:clamp(150px,28vw,300px)}.od{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:18px}.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px}label.d{display:grid;gap:4px;font-weight:600}select{font:800 18px Overpass,system-ui,sans-serif;width:100%;min-height:48px;padding:8px 14px;border:2px solid #fff;border-radius:8px;background:#0057b8;color:#fff;color-scheme:dark}
-.t{list-style:none;margin:0;padding:0}.t>li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;position:relative;padding-bottom:10px}.t>li::before{content:"";position:absolute;left:84px;top:8px;bottom:-8px;border-left:4px solid var(--blue)}.t>li:last-child::before{display:none}.t .h{font-weight:800;font-size:21px;line-height:1.2}.t .b{padding-left:20px;position:relative}.t .b::before{content:"";position:absolute;left:-15px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--blue)}.t .leg{color:var(--soft);font-size:15px;padding:6px 0 12px}.t .do{font-weight:600}.t .b a{display:inline-flex;align-items:center;min-height:44px}.warn{color:var(--hot);font-weight:600}
-.n{list-style:none;margin:16px 0 0;padding:0}.n li{padding:16px 0;border-top:1px solid var(--line)}.n small{color:var(--soft);font-size:15px}.act{display:flex;flex-wrap:wrap;gap:12px}.act button,.act a{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:800;text-decoration:none}.act .o{background:transparent;color:var(--link);border-color:var(--link)}.n a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
-.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}.c b{display:block;font-size:34px;line-height:1.1;font-weight:800}
-.k{display:flex;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--line);padding:8px 0;cursor:pointer}.k input{flex:none;width:24px;height:24px;accent-color:#0057b8}.k:has(:checked){color:var(--soft);text-decoration:line-through}
-.set{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.set label{display:grid;gap:4px;flex:1 1 280px;font-weight:600}.set input{font:16px Overpass,system-ui,sans-serif;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}.set button{min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff}
-#drive{position:fixed;inset:0;z-index:2000;background:#04101f;color:#fff;color-scheme:dark;display:grid;grid-template-columns:var(--w,62%) 20px minmax(0,1fr);grid-template-rows:minmax(0,1fr);container-type:size;font-size:16px;line-height:1.35}
-#drive.port{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--w,62%) 20px minmax(0,1fr)}#drive.port .dv{cursor:row-resize}#drive.port .dv::before{inset:-12px 0}#drive.port .dv::after{left:calc(50% - 24px);top:8px;width:48px;height:4px}#drive.port .nw{padding-top:4px}#drive.full .mp{padding-right:max(10px,env(safe-area-inset-right))}
-#drive.side{grid-template-columns:minmax(0,1fr)}#drive.side .mp,#drive.side .dv,#drive.side .nw{display:none}
-#side{container-type:inline-size;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.sh{background:#0b1b2e;border-radius:12px;padding:8px 12px}#sl{margin:0;color:#b3c6de;font-size:14px;max-width:none}#sn{margin:0;font-size:clamp(20px,6cqi,30px);line-height:1.1}#sm{margin:3px 0 0;font-size:clamp(18px,5cqi,26px);font-weight:800;line-height:1.1;max-width:none}#se{font-weight:600;color:#b3c6de;font-size:.68em}#sd{margin:2px 0 0;font-size:14px;color:#ffcf33;max-width:none}
-.sc{overflow:auto;scrollbar-width:none;display:grid;gap:12px;align-content:start}.sc h3{font-size:15px;color:#b3c6de;font-weight:600;margin:0 0 6px}
-.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}.wx>div{background:#0b1b2e;border-radius:10px;padding:8px 10px;border-left:5px solid #7f9dbf}.wx small{display:block;color:#b3c6de;font-size:13px}.wx b{display:block;font-size:20px;line-height:1.2}.wx span{display:block;font-size:14px}.wx .w0{border-color:#4ccb8a}.wx .w1{border-color:#ffcf33}.wx .w2{border-color:#ff8a70}
-.src{margin:6px 0 0;font-size:12px;color:#b3c6de;max-width:none}.src a{color:#8ec5ff}
-#sb,#sst{list-style:none;margin:0;padding:0;display:grid;gap:6px}#sb li,#sst li{background:#0b1b2e;border-radius:10px;padding:8px 10px;font-size:15px}#sb small{display:block;color:#ffcf33;font-size:13px}#sb b{font-size:16px;line-height:1.25}#sst li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}#sst b{font-size:16px}
-@container (max-height:520px){#side{gap:6px;padding-top:max(6px,env(safe-area-inset-top))}.sh{padding:6px 10px}#sl{font-size:13px}#sn{font-size:20px}#sm{font-size:18px}#sd{display:none}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}.wx{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wx>div{padding:6px 6px 6px 8px;border-left-width:4px}.wx small,.wx span{font-size:12px;line-height:1.25}.wx b{font-size:15px}.src{margin-top:4px}}
-#drive.full{grid-template-columns:minmax(0,1fr)}#drive.full .dv,#drive.full .nw{display:none}#drive.rot{inset:auto;top:0;left:0;transform-origin:0 0}
-.mp{container-type:inline-size;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
-.mw{position:relative;min-height:0;border-radius:12px;overflow:hidden;background:#0b1b2e}#map{position:absolute;inset:0;z-index:0;background:#0b1b2e;font-family:Overpass,system-ui,sans-serif}
-#map.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
-.hud{position:absolute;z-index:2;left:8px;top:8px;max-width:min(68%,360px);background:rgba(4,16,31,.9);border-radius:12px;padding:8px 12px}
-#dl{margin:0;color:#b3c6de;font-size:14px;max-width:none}#dn{margin:0;font-size:clamp(20px,8cqh,34px);line-height:1.05}
-#dm{margin:3px 0 0;font-size:clamp(19px,7cqh,28px);font-weight:800;line-height:1.1;max-width:none}#de{font-weight:600;color:#b3c6de;font-size:.68em}#dd{margin:2px 0 0;font-size:14px;color:#ffcf33;max-width:none}
-.zc{position:absolute;z-index:2;right:8px;top:8px;display:grid;gap:6px}.zc button{width:46px;height:46px;border-radius:10px;border:0;background:rgba(4,16,31,.9);color:#fff;font-size:26px;line-height:1}
-.bar{display:grid;grid-template-columns:1.5fr 1.2fr 1fr auto;gap:8px}
-.go{display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(48px,15cqh,64px);padding:6px 10px;border-radius:12px;font-size:clamp(15px,5cqh,20px);font-weight:800;line-height:1.1;text-decoration:none;border:0}
-.g1{background:#1d7bf0;color:#fff}.g2{background:#fff;color:#04101f}.g3{background:transparent;color:#fff;border:2px solid #7f9dbf}
-#rest{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;margin:0;max-width:none;background:#ffcf33;color:#1c1600;border-radius:10px;padding:10px 14px;font-weight:800;font-size:18px}
-.dv{position:relative;background:#12263f;cursor:col-resize;touch-action:none}.dv::before{content:"";position:absolute;inset:0 -12px;z-index:3}.dv::after{content:"";position:absolute;left:8px;top:calc(50% - 24px);width:4px;height:48px;border-radius:2px;background:#7f9dbf}
-.nw{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;padding:10px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 12px}
-.nh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:14px;color:#b3c6de}.nh b{color:#fff;font-size:16px}
-.nc{overflow:auto}.nc small{color:#ffcf33;font-size:14px}.nc h3{font-size:clamp(17px,6cqh,22px);margin:2px 0 6px}.nc p{margin:0;font-size:16px;max-width:none}
-.nf{display:flex;gap:8px;align-items:center}.nf button{flex:1;min-height:44px;padding:4px 6px;border-radius:8px;border:2px solid #7f9dbf;background:transparent;color:#fff;font-size:15px}.nf span{font-size:14px;color:#b3c6de}
-#sheet{position:absolute;inset:0;z-index:5;background:#04101f;overflow:auto;padding:14px 16px}#sheet h2{font-size:22px;margin:0 0 10px}#sheet p{color:#b3c6de;font-size:15px;max-width:none}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.sg button,.sg label{min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 14px;border:2px solid #7f9dbf;border-radius:10px;background:transparent;color:#fff;font:600 17px/1.2 Overpass,system-ui,sans-serif;text-align:left;cursor:pointer}.sg input{width:24px;height:24px;flex:none;accent-color:#1d7bf0}.sg .p{background:#fff;color:#04101f;border-color:#fff;font-weight:800}
-.me div{width:26px;height:26px;border-radius:50%;background:#ffcf33;border:4px solid #04101f;box-shadow:0 0 0 3px #fff;position:relative}.me div::after{content:"";position:absolute;left:50%;top:-16px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom:12px solid #1d7bf0}.me .still::after{display:none}
-.far .leaflet-tooltip.tt{display:none}@container (max-width:540px){.hud{max-width:58%;padding:6px 10px}#dn{font-size:clamp(18px,6.5cqh,24px)}#dm{font-size:clamp(16px,5.5cqh,20px)}#dl,#dd{font-size:13px}.bar{grid-template-columns:1.3fr 1fr 1fr auto;gap:6px}.go{font-size:15px;padding:6px}}
-.leaflet-tooltip.tt{font:600 13px Overpass,system-ui,sans-serif;color:#04101f;padding:2px 6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- halaman rencana */
+.wrap{max-width:1120px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left));display:grid;gap:14px}
+.col,.kk{display:grid;gap:14px;align-content:start}.kk:not(:has(>:not([hidden]))){display:none}
+.pn{background:var(--s);border-radius:20px;padding:22px}
+.pn h2{font-size:20px;line-height:1.2;font-weight:600;margin-bottom:14px}.pn p{max-width:65ch}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:18px}.brand svg{width:28px;height:28px;flex:none}
+h1{font-size:clamp(24px,6.2vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.01em}
+#sum{color:var(--mu);margin-top:8px}.note{color:var(--fa);font-size:14px;margin-top:10px}
+.od{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px;align-items:end}.od .w{grid-column:1/-1}
+.d{display:grid;gap:6px;font-size:14px;color:var(--mu)}
+select,.in{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14px;background:var(--r);color:var(--tx);font-weight:600;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--r);color:var(--tx);font-weight:600;text-decoration:none;text-align:center;transition:transform .12s}
+.btn.p{min-height:56px;background:var(--pb);color:var(--pt);font-weight:800;font-size:18px}.btn:active,.go:active{transform:scale(.97)}
+.acts{display:grid;gap:10px;margin-top:18px}
+/* tempat yang dipilih: nama di kiri, tombol ganti di kanan */
+.tp{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 6px 6px 14px;border-radius:14px;background:var(--r);color:var(--tx);font-size:16px;font-weight:600}.tp b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp .btn{min-height:40px;padding:6px 14px;background:var(--n);font-size:14px;flex:none}
+.mb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:8px 14px;border:0;border-radius:14px;background:var(--r);color:var(--tx);text-align:left}.mb b{flex:1;font-weight:600}.mb span{color:var(--mu);font-size:14px}
+/* jadwal: garis hijau adalah rute, bulatan adalah perhentian */
+.t{list-style:none;margin:0;padding:0}.t>li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;position:relative;padding-bottom:10px}
+.t>li::before{content:"";position:absolute;left:70px;top:8px;bottom:-8px;width:4px;background:var(--ac)}.t>li:last-child::before{display:none}
+.t .h{font-weight:800;font-size:20px;line-height:1.2}.t .b{padding-left:22px;position:relative}
+.t .b::before{content:"";position:absolute;left:-14px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--tx);border:4px solid var(--s)}
+.t h3{font-size:18px;line-height:1.2;font-weight:600}.t .do{font-weight:600;margin-top:2px}.t .b p{color:var(--mu)}.t .b p.do{color:var(--tx)}.t .b p.warn,.warn{color:var(--wa)}.bad{color:var(--ba)}
+.t .leg{color:var(--fa);font-size:14px;padding:6px 0 12px}.t .b a{display:inline-flex;align-items:center;min-height:44px;color:var(--mu)}
+.n{list-style:none;margin:14px 0 0;padding:0}.n li{padding:14px 0;border-top:1px solid var(--r)}.n small{color:var(--fa);font-size:14px}.n h3{font-size:18px;line-height:1.25;font-weight:600}.n p{color:var(--mu)}
+.n a{display:inline-flex;align-items:center;min-height:44px;color:var(--mu);overflow-wrap:anywhere}.act{display:flex;flex-wrap:wrap;gap:10px}
+.c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.c>div{padding:0 18px;border-left:1px solid var(--n)}.c>div:first-child{padding-left:0;border:0}
+.c small{display:block;color:var(--mu);font-size:14px}.c b{display:block;font-size:24px;line-height:1.3;font-weight:600}.c span{display:block;color:var(--fa);font-size:14px}
+@media (max-width:620px){.c{grid-template-columns:minmax(0,1fr)}.c>div{padding:12px 0;border:0;border-top:1px solid var(--n)}.c>div:first-child{padding-top:0}}
+.k{display:flex;gap:14px;align-items:center;min-height:52px;border-top:1px solid var(--r);padding:8px 0;cursor:pointer}.k:first-child{border:0}.k input{flex:none;width:24px;height:24px;accent-color:var(--tx)}.k:has(:checked){color:var(--fa);text-decoration:line-through}
+.fx p+p{margin-top:8px}.fx p{color:var(--mu)}.fx strong{color:var(--tx)}
+.set{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}.set label{display:grid;gap:6px;flex:1 1 260px;font-size:14px;font-weight:600}
+.set input,.fg input{min-height:48px;padding:8px 14px;border:1px solid var(--ct);border-radius:14px;background:var(--g);color:var(--tx);width:100%;font-size:16px}
+.pn h3.st{font-size:16px;font-weight:600;margin-top:22px}.pn h3.st:first-of-type{margin-top:0}.pn .hp{color:var(--mu);margin-top:4px}.pn .ms{color:var(--fa);font-size:14px;margin-top:8px}
+/* formulir profil mobil */
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:end}.fg .w{grid-column:1/-1}.fg label{display:grid;gap:6px;font-size:14px;color:var(--mu)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.seg label{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--r);font-weight:600;cursor:pointer}.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(:checked){background:var(--pb);color:var(--pt)}.seg label:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+/* ruas tol dan tarif */
+.rs{list-style:none;margin:0;padding:0}.rs li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--r)}.rs li:first-child{border:0;padding-top:0}.rs span{color:var(--mu)}.rs li>div{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.rs b{flex:none;font-weight:600;white-space:nowrap;text-align:right}.rs .tot{font-weight:800}.rs .tot b{font-weight:800;font-size:20px}
+/* pilihan rest area */
+.ra{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ra li{background:var(--r);border-radius:14px}
+.ra label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 14px;padding:12px 14px;cursor:pointer}.ra input{width:24px;height:24px;margin-top:2px;accent-color:var(--tx);grid-row:1/span 4}
+.ra label>:not(input){grid-column:2}.ra h3{font-size:17px;line-height:1.25;font-weight:600}.ra p{color:var(--mu);font-size:14px;line-height:1.35}.ra .why{color:var(--tx);font-weight:600}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.tg{padding:2px 10px;border-radius:999px;background:var(--n);font-size:13px;font-weight:600}.tg.on{background:var(--pb);color:var(--pt)}.tg.w{color:var(--wa)}
+.ra .mn{display:flex;align-items:center;gap:10px;padding:0 14px 12px 52px;font-size:14px;color:var(--mu)}.ra .mn select{width:auto;min-height:40px;background:var(--n);font-size:14px}
+@media (min-width:960px){.wrap{grid-template-columns:380px minmax(0,1fr);align-items:start;padding-top:29px}.trip{position:sticky;top:29px}}
+@media (min-width:1240px){.wrap{max-width:1382px}.col.dua{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.col.dua>#pProfil{grid-column:1/-1}.c{grid-template-columns:minmax(0,1fr)}.c>div{padding:12px 0;border:0;border-top:1px solid var(--n)}.c>div:first-child{padding-top:0}}
+
+/* ---- pemilih tempat di peta */
+#peta{position:fixed;inset:0;z-index:20;background:var(--g);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.pt{display:flex;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px 10px}.pt input{flex:1;min-height:48px;padding:8px 14px;border:1px solid var(--ct);border-radius:14px;background:var(--g);color:var(--tx);font-size:16px}
+#map{position:relative;background:var(--s)}#map::after{content:"";position:absolute;left:50%;top:50%;z-index:500;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:6px solid #0f8a50;pointer-events:none}
+.pf{padding:10px 10px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px}.pf p{color:var(--mu);font-size:14px}.pf div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+.leaflet-container{font:inherit}
+
+/* ---- layar perjalanan */
+#drive{position:fixed;inset:0;z-index:10;background:var(--g);container-type:size;line-height:1.35}
+.dg{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.sh{background:var(--s);border-radius:20px;padding:12px 16px}
+#rest{background:var(--wb);color:var(--wa);border-radius:14px;padding:8px 12px;font-weight:600;margin-bottom:8px}
+#sl{color:var(--mu);font-size:14px}
+.sr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px}
+#sn{font-size:clamp(20px,6.2cqi,28px);line-height:1.15;font-weight:800}#sk{font-size:clamp(24px,8cqi,36px);line-height:1.1;font-weight:800;white-space:nowrap}
+#se{color:var(--mu);font-size:15px}#sd{color:var(--mu);font-size:14px}#sd.w{color:var(--wa)}
+/* garis perjalanan: abu-abu seluruh rute, hijau yang sudah ditempuh, garis kecil rest area pilihan, bulatan posisi sekarang */
+.strip{position:relative;height:16px;margin:8px 0 2px}.strip::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:var(--n)}
+#sf{position:absolute;left:0;top:6px;height:4px;border-radius:2px;background:var(--ac);width:0}.strip u{position:absolute;top:3px;width:2px;height:10px;margin-left:-1px;border-radius:1px;background:var(--tx)}
+#sp{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--g);border:4px solid var(--ac)}
+.sc{overflow:auto;scrollbar-width:none;display:grid;gap:14px;align-content:start}.sc::-webkit-scrollbar{display:none}.sc h3{font-size:14px;line-height:1.3;color:var(--mu);font-weight:600;margin-bottom:6px}
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}.wx>div{background:var(--s);border-radius:14px;padding:10px 12px}
+.wx small{display:block;color:var(--mu);font-size:13px}.wx b{display:block;font-size:20px;line-height:1.2;font-weight:800}.wx span{display:block;font-size:14px;color:var(--mu)}.wx .w1 b{color:var(--wa)}.wx .w2 b{color:var(--ba)}
+.src{margin-top:6px;font-size:12px;color:var(--fa)}.src a{color:var(--mu)}
+.ls{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ls li{background:var(--s);border-radius:14px;padding:10px 12px}
+#sb small{display:block;color:var(--mu);font-size:13px}#sb b{font-size:16px;line-height:1.25;font-weight:600}
+.lr li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}.lr b{font-weight:600}.lr span{color:var(--mu)}.lr small{flex-basis:100%;color:var(--mu);font-size:13px}
+.bar{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) auto;gap:8px}
+.go{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 16px;border-radius:999px;border:0;background:var(--r);color:var(--tx);font-weight:600;line-height:1.1;text-decoration:none;transition:transform .12s}
+.go.p{background:var(--pb);color:var(--pt);font-weight:800}
+#sheet{position:absolute;inset:0;z-index:5;background:var(--g);overflow:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}
+#sheet h2{font-size:20px;font-weight:600;margin-bottom:12px}#sheet p{color:var(--mu);font-size:14px;margin-top:10px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.sg button,.sg label{min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 16px;border:0;border-radius:14px;background:var(--s);color:var(--tx);font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
+.sg input{width:24px;height:24px;flex:none;accent-color:var(--tx)}.sg .p{background:var(--pb);color:var(--pt);font-weight:800;border-radius:999px;justify-content:center}
+/* jendela pendek (layar terpisah): lebih rapat, empat kartu cuaca sebaris */
+@container (max-height:520px){.sh{padding:8px 12px;border-radius:14px}#sl,#se{font-size:13px}#sn{font-size:20px}#sk{font-size:24px}#sd{display:none}.strip{margin:5px 0 0}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}
+.wx{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wx>div{padding:7px 8px}.wx small,.wx span{font-size:12px;line-height:1.25}.wx b{font-size:15px}.src{margin-top:4px}.go{min-height:48px;font-size:15px}}
+/* jendela pendek tetapi lebar (HP miring): perhentian di kiri, daftar di kanan */
+@container (min-width:640px) and (max-height:520px){.dg{grid-template-columns:minmax(260px,36%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.sh{grid-area:1/1;align-self:start}.sc{grid-area:1/2/3/3}.bar{grid-area:2/1}}
 </style></head><body>
-<header class="hero blue">
-<svg viewBox="0 0 900 340" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Mobil abu-abu di jalan tol menuju gunung saat fajar">
-<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#3f8fe0"/><stop offset="1" stop-color="#ffd9c2"/></linearGradient><linearGradient id="m" x2="0" y2="1"><stop stop-color="#3d6fa8"/><stop offset="1" stop-color="#86a9cf"/></linearGradient></defs>
-<path fill="url(#s)" d="M0 0h900v340H0z"/><circle cx="610" cy="150" r="42" fill="#fff3e4"/>
-<path fill="#a9c2de" d="M0 205Q120 150 230 185T470 190T700 170T900 195V340H0z"/>
-<path fill="url(#m)" d="M215 235C330 205 385 110 428 62Q450 52 474 64C515 118 575 205 700 235z"/>
-<path fill="#2f5c93" d="M215 235C330 205 385 110 428 62Q440 90 426 130T400 235z" opacity=".6"/>
-<path fill="#fff" opacity=".8" d="M446 56q-8-22 12-30t10-22q16 16 2 30t-10 24z"/>
-<path fill="#2e7d5b" d="M0 232Q200 212 450 230T900 226V340H0z"/><path fill="#22654a" d="M0 262Q150 238 330 262L180 340H0zM900 258Q740 238 560 262L720 340H900z"/>
-<path fill="#46566a" d="M436 229h28L760 340H140z"/><path fill="none" stroke="#fff" stroke-width="4" d="M434 230L166 340M466 230L734 340"/>
-<path fill="#fff" d="M449 236h2l1 12h-4zM447 256h6l2 20h-10zM444 288h12l4 52h-20z"/>
-<g transform="translate(500 246)"><ellipse cx="45" cy="68" rx="52" ry="7" fill="#26323f"/><path fill="#20262d" d="M6 52h15v17H6zM69 52h15v17H69z"/><path fill="#7d8792" d="M2 30q2-8 12-9L23 3q2-3 6-3h32q4 0 6 3l9 18q10 1 12 9v28H2z"/><path fill="#253a50" d="M21 20L28 6h34l7 14z"/><path fill="#a4adb7" d="M2 30q2-8 12-9h62q10 1 12 9z"/><path fill="#e5341b" d="M4 32h17l-3 8H4zM86 32H69l3 8h14z"/><path fill="#fff" d="M32 40h26v9H32z"/></g>
-</svg>
-<div class="band"><div class="in"><h1>Tiba di <span id="dst">Jogja</span> sekitar <span id="arr">14.00</span></h1>
-<p id="sum">Kelapa Gading, Jakarta ke Kota Yogyakarta lewat tol.</p>
-<p>Semua jam dalam WIB dan berupa perkiraan untuk lalu lintas lancar; sediakan cadangan 1–2 jam.</p>
-<div class="od"><label class="d" for="from">Lokasi awal<select id="from"></select></label><label class="d" for="to">Tujuan<select id="to"></select></label></div>
-<div class="ctl"><label class="d" for="dep">Jam berangkat<select id="dep"></select></label><button class="btn alt" id="swap">Tukar arah</button></div>
-<div class="ctl"><button class="btn" id="go">Mulai berkendara</button><button class="btn alt" id="go2">Mode pendamping</button><a class="btn alt" id="route" href="https://www.google.com/maps/">Buka rute di Google Maps</a></div>
-<p id="rstat" role="status" style="font-size:15px;margin-top:12px"></p></div></div></header>
+<div class="wrap">
+<header class="pn trip">
+<div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0f8a50"/><g fill="#fff"><rect x="238" y="78" width="36" height="92" rx="18"/><rect x="238" y="210" width="36" height="92" rx="18"/><rect x="238" y="342" width="36" height="92" rx="18"/><circle cx="150" cy="256" r="58"/><circle cx="362" cy="256" r="58"/></g></svg>Kawan Jalan</div>
+<h1 id="h1">Rencanakan perjalanan</h1>
+<p id="sum"></p>
+<div id="plan">
+<button class="mb" id="mobilB" aria-label="Ubah profil mobil"><b id="mobilN"></b><span>Ubah</span></button>
+<div class="od">
+<div class="d w"><span id="aL">Berangkat dari</span><div class="tp" role="group" aria-labelledby="aL"><b id="aN">Belum dipilih</b><button class="btn" id="aGps">Lokasi saat ini</button><button class="btn" id="aPeta">Peta</button></div></div>
+<div class="d w"><span id="bL">Tujuan</span><div class="tp" role="group" aria-labelledby="bL"><b id="bN">Belum dipilih</b><button class="btn" id="bPeta">Pilih di peta</button></div></div>
+<label class="d" for="dep">Jam berangkat<select id="dep" class="num"></select></label><button class="btn" id="swap">Tukar arah</button></div>
+<div class="acts"><button class="btn p" id="cari">Cari rute tol</button><button class="btn p" id="go" hidden>Mulai perjalanan</button><a class="btn" id="route" href="https://www.google.com/maps/" hidden>Buka rute di Google Maps</a></div>
+<p class="note" id="rstat" role="status"></p>
+<p class="note">Saat berjalan, buka berdampingan dengan Google Maps: Maps untuk arah jalan, Kawan Jalan untuk perhentian, rest area, gerbang tol, cuaca, lalu lintas, dan berita di depan. Semua jam dalam WIB dan berupa perkiraan untuk lalu lintas lancar.</p>
+</div></header>
 
-<main><section class="band"><div class="in"><h2>Jadwal perjalanan</h2><ol class="t" id="tl"></ol></div></section>
+<main class="col" id="col">
+<section class="pn" id="pProfil" hidden><h2 id="pfH">Mobil Anda</h2>
+<p class="hp" id="pfP">Dipakai untuk menghitung jangkauan, biaya bahan bakar atau listrik, dan rest area yang disarankan. Angka dari daftar adalah perkiraan; ubah kalau Anda tahu angka mobil sendiri.</p>
+<form id="pf"><div class="fg">
+<label for="fM">Merek<select id="fM"></select></label><label for="fO">Model<select id="fO"></select></label>
+<label class="w" for="fV">Tipe dan mesin<select id="fV"></select></label>
+<label for="fT">Tahun<select id="fT" class="num"></select></label><label for="fB">Jenis bahan bakar<select id="fB"><option value="bensin">Bensin</option><option value="solar">Solar (diesel)</option><option value="hybrid">Hybrid</option><option value="phev">Plug-in hybrid</option><option value="listrik">Listrik</option></select></label>
+<label for="fP" id="fPl">Bahan bakar yang dipakai<select id="fP"></select></label><label for="fH" id="fHl">Harga per liter (Rp)<input id="fH" class="num" inputmode="numeric" required></label>
+<label for="fK" id="fKl">Konsumsi di tol (km per liter)<input id="fK" class="num" inputmode="decimal"></label><label for="fG" id="fGl">Isi tangki (liter)<input id="fG" class="num" inputmode="decimal"></label>
+<label for="fW" id="fWl">Konsumsi listrik di tol (Wh per km)<input id="fW" class="num" inputmode="numeric"></label><label for="fA" id="fAl">Kapasitas baterai (kWh)<input id="fA" class="num" inputmode="decimal"></label>
+<label for="fC" id="fCl">Colokan cas cepat<select id="fC"><option>CCS2</option><option>CHAdeMO</option><option>GB/T</option><option value="AC Type 2 saja">Tanpa cas cepat (AC saja)</option></select></label><label for="fD" id="fDl">Daya cas cepat maksimal (kW)<input id="fD" class="num" inputmode="numeric"></label>
+<label class="w" for="fL" id="fLl">Harga listrik di SPKLU (Rp per kWh)<input id="fL" class="num" inputmode="numeric"></label>
+</div><p class="ms" id="pfS" role="status"></p>
+<div class="acts"><button class="btn p">Simpan profil mobil</button><button type="button" class="btn" id="pfX" hidden>Batal</button></div></form></section>
 
-<section class="band" id="berita" style="padding-top:0"><div class="in"><h2>Berita di rute</h2>
-<div class="act"><button id="fresh" hidden>Perbarui berita</button><button id="read" class="o" hidden>Bacakan</button><a class="o" id="gnews" href="https://news.google.com/search?q=tol%20trans%20jawa%20when%3A1d&hl=id&gl=ID&ceid=ID%3Aid">Buka Google News</a></div>
-<p id="nstat" role="status" style="color:var(--soft)"></p><ul class="n" id="news"></ul></div></section>
+<div class="kk">
+<section class="pn" id="pRute" hidden><h2 id="rtH">Rute dan tarif tol</h2><ul class="rs num" id="rs"></ul><p class="ms" id="rsN"></p></section>
 
-<section class="band blue"><div class="in"><h2 id="ch">Siapkan ±Rp1,27 juta sekali jalan</h2><div class="c">
-<div><b id="c1">±Rp650 ribu</b>Pertamax Rp15.950 per liter, asumsi konsumsi 14 km per liter</div>
-<div><b id="c2">Rp622.500</b><span id="c2d">Tarif tol antar-ruas, bisa sedikit berbeda menurut gerbang keluar</span></div>
-<div><b id="c3">Rp750 ribu</b>Saldo e-toll minimal sebelum berangkat</div></div></div></section>
+<section class="pn" id="pRA" hidden><h2>Pilih rest area untuk singgah</h2><p class="hp" id="raP"></p><ul class="ra num" id="ra" style="margin-top:14px"></ul>
+<div class="act" style="margin-top:14px"><button class="btn" id="raS">Pakai saran lagi</button><button class="btn" id="raA">Tampilkan semua rest area</button></div><p class="ms" id="raN"></p></section>
 
-<section class="band"><div class="in"><h2>Cek sebelum berangkat</h2><div id="list"></div><p style="color:var(--soft);font-size:15px">Centang tersimpan di perangkat ini saja.</p></div></section>
+<section class="pn" id="pJadwal" hidden><h2>Jadwal perjalanan</h2><ol class="t" id="tl"></ol></section>
+</div><div class="kk">
 
-<section class="band" style="padding-top:0"><div class="in"><h2>Kalau rencana meleset</h2>
+<section class="pn" id="pBiaya" hidden><h2 id="ch"></h2><div class="c">
+<div><small id="c1l">Bahan bakar</small><b id="c1" class="num"></b><span id="c1d"></span></div>
+<div><small>Tol</small><b id="c2" class="num"></b><span id="c2d"></span></div>
+<div><small>Saldo e-toll</small><b id="c3" class="num"></b><span>Saldo minimal sebelum berangkat</span></div></div></section>
+
+<section class="pn" id="berita" hidden><h2>Berita di rute</h2>
+<div class="act"><button class="btn" id="fresh" hidden>Perbarui berita</button><button id="read" class="btn" hidden>Bacakan</button><a class="btn" id="gnews" href="https://news.google.com/search?q=tol%20trans%20jawa%20when%3A1d&hl=id&gl=ID&ceid=ID%3Aid">Buka Google News</a></div>
+<p id="nstat" class="ms" role="status"></p><ul class="n" id="news"></ul></section>
+
+<section class="pn" id="pCek" hidden><h2>Cek sebelum berangkat</h2><div id="list"></div><p class="ms">Centang tersimpan di perangkat ini saja.</p></section>
+
+<section class="pn fx" id="pFx" hidden><h2>Kalau rencana meleset</h2>
 <p><strong>Mengantuk atau pegal:</strong> masuk rest area terdekat, jangan menunggu jadwal.</p>
 <p><strong>Rest area penuh:</strong> lanjut ke rest area berikutnya. Jangan berhenti di bahu jalan.</p>
-<p><strong>Rest area di peta:</strong> huruf A untuk arah timur, huruf B untuk arah Jakarta.</p>
-<p id="pw"><strong>Tol Prambanan–Purwomartani:</strong> jalur fungsional, gratis, dibuka siang hari sampai 5 Januari 2027. Di luar itu pakai GT Prambanan.</p>
-<p style="color:var(--soft);font-size:15px;margin-top:20px">Tarif tol, harga BBM, dan info rest area dicek 1 Januari 2027. Cek ulang sebelum berangkat.</p></div></section>
+<p><strong>Nama rest area:</strong> huruf A untuk arah menjauhi Jakarta, huruf B untuk arah Jakarta.</p>
+<p><strong>SPKLU penuh atau rusak:</strong> cek aplikasi PLN Mobile sebelum masuk, dan sisakan daya untuk mencapai SPKLU berikutnya.</p>
+<p class="ms" id="cekN"></p></section>
 
-<section class="band" style="padding-top:0"><div class="in"><h2>Pengaturan berita langsung</h2>
-<p>Tempel alamat layanan berita Anda (Google Apps Script, lihat README). Tanpa ini, daftar berita tidak diperbarui sendiri.</p>
-<form class="set" id="apif"><label for="api">Alamat layanan berita<input id="api" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label><button>Simpan</button></form>
-<p id="apim" role="status" style="color:var(--soft)"></p></div></section>
+<section class="pn" id="pSet"><h2>Pengaturan</h2>
+<h3 class="st" id="temaL">Tema</h3><div class="seg" role="radiogroup" aria-labelledby="temaL"><label><input type="radio" name="tema" value="auto">Otomatis</label><label><input type="radio" name="tema" value="gelap">Gelap</label><label><input type="radio" name="tema" value="terang">Terang</label></div>
+<h3 class="st">Berita langsung</h3><p class="hp">Tempel alamat layanan berita Anda (Google Apps Script, lihat README). Tanpa ini, berita hanya lewat tombol Google News.</p>
+<form class="set" id="apif"><label for="api">Alamat layanan berita<input id="api" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label><button class="btn">Simpan</button></form>
+<p id="apim" class="ms" role="status"></p>
+<h3 class="st">Lalu lintas (opsional)</h3><p class="hp">Tempel kunci API TomTom Anda supaya kecepatan lalu lintas di depan ikut tampil (lihat README). Kunci hanya disimpan di perangkat ini. Tanpa kunci, bagian itu disembunyikan.</p>
+<form class="set" id="ttf"><label for="tt">Kunci API TomTom<input id="tt" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn">Simpan</button></form>
+<p id="ttm" class="ms" role="status"></p>
+<p class="ms">Peta, pencarian tempat, dan garis rute: © kontributor <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> (ubin peta, Nominatim, OSRM). Cuaca: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a>. Lalu lintas: © TomTom. <span id="dataN"></span></p></section>
+</div></main></div>
 
-<section class="band" style="padding-top:0"><div class="in"><h2>Pengaturan lalu lintas (opsional)</h2>
-<p>Tempel kunci API TomTom Anda supaya mode pendamping menampilkan kecepatan lalu lintas di depan (lihat README). Kunci hanya disimpan di perangkat ini. Tanpa kunci, bagian itu disembunyikan.</p>
-<form class="set" id="ttf"><label for="tt">Kunci API TomTom<input id="tt" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button>Simpan</button></form>
-<p id="ttm" role="status" style="color:var(--soft)"></p></div></section></main>
+<section id="peta" hidden aria-label="Pilih tempat di peta">
+<form class="pt" id="ptF"><input id="ptQ" type="search" placeholder="Cari kota, alamat, atau tempat" autocomplete="off" aria-label="Cari tempat"><button class="btn">Cari</button></form>
+<div id="map"></div>
+<div class="pf"><p id="ptS" role="status">Geser peta sampai bulatan berada di tempat yang dituju.</p><div><button class="btn" id="ptX">Batal</button><button class="btn p" id="ptOk">Pakai titik ini</button></div></div>
+</section>
 
-<section id="drive" class="full" hidden aria-label="Mode mengemudi">
-<div class="mp"><div class="mw"><div id="map"></div>
-<div class="hud"><p id="dl"></p><h2 id="dn"></h2><p id="dm"><b id="dk"></b> <span id="de"></span></p><p id="dd"></p></div>
-<div class="zc"><button id="zin" aria-label="Perbesar peta">+</button><button id="zout" aria-label="Perkecil peta">−</button></div>
-<p id="rest" role="alert" hidden></p></div>
-<div class="bar"><a class="go g1" id="nav">Navigasi Google Maps</a><button class="go g2" id="flw"></button><button class="go g3" id="mode"></button><button class="go g3" id="menu">Menu</button></div></div>
-<div class="dv" id="dv" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Atur lebar peta dan berita" aria-valuemin="35" aria-valuemax="75"></div>
-<aside class="nw" aria-label="Berita rute"><div class="nh"><b>Berita rute</b><span id="nwhen" role="status"></span></div>
-<div class="nc" id="ncard"><small id="nr"></small><h3 id="nj"></h3><p id="ni"></p></div>
-<div class="nf"><button id="np" aria-label="Berita sebelumnya">Kembali</button><span id="nn"></span><button id="nx" aria-label="Berita berikutnya">Lanjut</button></div>
-<div class="nf"><button id="nfresh" hidden>Perbarui</button><button id="nsay" hidden>Bacakan</button></div></aside>
-<div id="side" hidden>
-<div class="sh"><p id="sl"></p><h2 id="sn"></h2><p id="sm"><b id="sk"></b> <span id="se"></span></p><p id="sd"></p></div>
-<div class="sc">
-<section aria-labelledby="wxh"><h3 id="wxh">Cuaca di depan</h3><div class="wx" id="wx"></div><p class="src"><span id="wxs" role="status"></span> <a href="https://open-meteo.com/" rel="noopener">Data cuaca: Open-Meteo.com</a></p></section>
-<section id="tfs" aria-labelledby="tfh" hidden><h3 id="tfh">Lalu lintas di depan</h3><div class="wx" id="tf"></div><p class="src"><span id="tfm" role="status"></span> Data lalu lintas: © TomTom</p></section>
-<section aria-labelledby="sbh"><h3 id="sbh">Berita 100 km ke depan</h3><ul id="sb"></ul></section>
-<section aria-labelledby="ssh"><h3 id="ssh">Perhentian berikutnya</h3><ul id="sst"></ul></section></div>
-<div class="bar"><a class="go g1" id="nav2">Navigasi Google Maps</a><button class="go g2" id="sfresh">Perbarui</button><button class="go g3" id="smap">Peta</button><button class="go g3" id="menu2">Menu</button></div></div>
+<section id="drive" hidden aria-label="Perjalanan"><div class="dg">
+<div class="sh"><p id="rest" role="alert" hidden></p><p id="sl"></p>
+<div class="sr"><h2 id="sn"></h2><b id="sk" class="num"></b></div><p id="se" class="num"></p>
+<div class="strip" id="strip" role="img" aria-label="Garis perjalanan"><i id="sf"></i><span id="sp" hidden></span></div><p id="sd"></p></div>
+<div class="sc" id="sc">
+<section aria-labelledby="wxh"><h3 id="wxh">Cuaca di depan</h3><div class="wx num" id="wx"></div><p class="src"><span id="wxs" role="status"></span> <a href="https://open-meteo.com/" rel="noopener">Data cuaca: Open-Meteo.com</a></p></section>
+<section id="tfs" aria-labelledby="tfh" hidden><h3 id="tfh">Lalu lintas di depan</h3><div class="wx num" id="tf"></div><p class="src"><span id="tfm" role="status"></span> Data lalu lintas: © TomTom</p></section>
+<section aria-labelledby="srh"><h3 id="srh">Rest area terdekat</h3><ul id="sra" class="ls lr num"></ul></section>
+<section aria-labelledby="sgh"><h3 id="sgh">Gerbang tol terdekat</h3><ul id="sgt" class="ls lr num"></ul></section>
+<section aria-labelledby="sbh"><h3 id="sbh">Berita di depan</h3><ul id="sb" class="ls"></ul></section>
+<section aria-labelledby="ssh"><h3 id="ssh">Perhentian pilihan Anda</h3><ul id="sst" class="ls lr num"></ul></section></div>
+<div class="bar"><a class="go p" id="nav">Navigasi Google Maps</a><button class="go" id="bsay" hidden>Bacakan</button><button class="go" id="menu">Menu</button></div></div>
 <div id="sheet" hidden><h2>Menu</h2><div class="sg">
 <button class="p" id="mclose">Kembali</button>
-<button id="mfull">Tampilan: peta penuh</button><button id="msplit">Tampilan: peta + berita</button><button id="mside">Tampilan: pendamping (tanpa peta)</button>
-<label for="odark"><input type="checkbox" id="odark">Peta gelap</label>
-<label for="orot"><input type="checkbox" id="orot">Kunci layar ke landscape</label>
+<label for="ogulir"><input type="checkbox" id="ogulir">Gulir otomatis</label>
 <label for="oauto"><input type="checkbox" id="oauto">Perbarui berita tiap 10 menit</label>
 <label for="ovoice"><input type="checkbox" id="ovoice">Bacakan judul berita baru</label>
-<button id="mfs">Layar penuh</button>
-<button id="reroute">Muat ulang garis rute</button>
-<button id="exit">Keluar mode mengemudi</button></div>
+<button id="mtema">Tema</button>
+<button id="mfresh">Perbarui cuaca, lalu lintas, dan berita</button>
+<button id="exit">Selesai, kembali ke rencana</button></div>
 <p id="fm" role="status"></p><p id="wk"></p></div>
 </section>
-<script src="leaflet/leaflet.js"></script>
-<script>{
-// ---- yang boleh Anda ubah
-const TILES='https://tile.openstreetmap.org/{z}/{x}/{y}.png';   // penyedia gambar peta
-const ROUTER='https://router.project-osrm.org/route/v1/driving/'; // penyedia garis rute
-const HARGA_BBM=15950,KM_PER_LITER=14;
-const CUACA='https://api.open-meteo.com/v1/forecast';            // penyedia prakiraan cuaca
-const LALIN='https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json'; // penyedia kecepatan lalu lintas (perlu kunci)
-const CUACA_KM=[0,25,50,100],LALIN_KM=[5,15,30,60];             // titik di depan yang dicek, dalam km
-
-const $=i=>document.getElementById(i);
-const PL=[{id:'jkt',n:'Kelapa Gading, Jakarta',s:'Jakarta',km:0,acc:18,ll:[-6.1575485,106.9083747],q:'-6.1575485,106.9083747',toll:0},{id:'cbn',n:'Cirebon',s:'Cirebon',km:208,acc:15,ll:[-6.732,108.5523],q:'Cirebon, Jawa Barat',toll:172500},{id:'smg',n:'Semarang',s:'Semarang',km:420,acc:15,ll:[-6.9903,110.4229],q:'Semarang, Jawa Tengah',toll:473500},{id:'slo',n:'Solo',s:'Solo',km:495,acc:20,ll:[-7.5692,110.8299],q:'Surakarta, Jawa Tengah',toll:null},{id:'yog',n:'Kota Yogyakarta',s:'Jogja',km:570,acc:0,ll:[-7.8013672,110.3647568],q:'-7.8013672,110.3647568',toll:622500}];
-const RA={1:[{n:'KM 166A Cipali',km:166,rest:30,d:'Istirahat dan makan',t:'Pilihan makanan banyak. Parkir bisa penuh, dan beberapa ulasan menyebut toiletnya kotor.',ll:[-6.7131414,108.2420788],id:'ChIJnXvuyybYbi4RcNfBSsR0yhM'},{n:'KM 379A Batang',km:379,rest:25,d:'Isi Pertamax dan toilet',t:'Area luas, masjid besar, toilet banyak dipuji bersih. Isi bensin di sini: KM 456A tidak punya SPBU.',ll:[-6.9578905,110.0146189],id:'ChIJFQ0Gyz1BcC4RaOgQez6UbUc'},{n:'KM 456A Salatiga',km:456,rest:50,d:'Makan',t:'Yang paling bagus: bergaya pendopo, banyak restoran dan kafe. Jembatan ke sisi B menuju food court dan musala. Tidak ada SPBU.',ll:[-7.3254368,110.5315342],id:'ChIJeYWgnJt3ei4Riv2U1i6wbZQ'}],
-'-1':[{n:'KM 456B Salatiga',km:456,rest:30,d:'Istirahat dan makan',t:'Suasananya seperti mal, dengan pemandangan gunung dan musala yang luas. Isi bensin di perhentian berikutnya.',ll:[-7.3266186,110.5311026],id:'ChIJiXpz5Dx3ei4R5c8HT5C2W2o'},{n:'KM 360B Batang',km:360,rest:40,d:'Isi Pertamax dan makan',t:'Salah satu rest area terbesar di Trans Jawa: SPBU, banyak restoran, dan masjid besar.',ll:[-6.9207039,109.8635634],id:'ChIJ86ZcEfE_cC4RkDuHUH36w-I'},{n:'KM 164B Cipali',km:164,rest:25,d:'Istirahat',t:'Banyak pilihan makanan, masjid, dan parkir luas.',ll:[-6.7073276,108.2265232],id:'ChIJgU8hycTXbi4RnY2D6Wku8mI'}]};
-// garis cadangan (kasar) bila garis rute sesuai jalan belum terunduh: [km, bujur, lintang]
-const R=[[0,106.908,-6.158],[20,107,-6.25],[47,107.3,-6.34],[72,107.45,-6.42],[110,107.75,-6.52],[158,108.16,-6.68],[166,108.242,-6.713],[188,108.43,-6.71],[208,108.57,-6.76],[218,108.63,-6.8],[248,108.88,-6.9],[275,109.109,-6.932],[287,109.215,-6.933],[312,109.4,-6.93],[345,109.72,-6.94],[360,109.864,-6.921],[379,110.015,-6.958],[400,110.2,-6.96],[414,110.31,-6.99],[422,110.42,-7.03],[432,110.42,-7.12],[445,110.45,-7.24],[456,110.532,-7.325],[475,110.62,-7.48],[495,110.74,-7.555],[520,110.61,-7.69],[540,110.5,-7.75],[550,110.44,-7.765],[570,110.365,-7.801]];
-const items=[['tangki','Isi penuh tangki Pertamax malam sebelumnya'],['etoll','Saldo e-toll cukup'],['ban','Tekanan ban sesuai stiker pintu, termasuk ban cadangan'],['cairan','Oli, coolant, dan air wiper cukup'],['lampu','Lampu, wiper, dan rem normal'],['surat','SIM dan STNK dibawa'],['booster','Booster terpasang di jok belakang, bila kakak ikut'],['maps','Buka aplikasi ini sekali di rumah supaya peta dan rute tersimpan'],['hp','Dudukan HP dan kabel cas terpasang'],['tidur','Tidur cukup malam sebelumnya']];
-const base=[['Cipali','Tol Cipali ramai lancar, arus ke Cirebon naik','Terpantau pada 1 Januari 2027.','https://www.metrotvnews.com/read/k8oCOVBR-arus-kendaraan-menuju-cirebon-di-tol-cipali-meningkat-saat-libur-tahun-baru',72,188],['Seluruh rute','Potensi hujan lebat sampai 7 Januari','BMKG menetapkan Jawa Barat dan Jawa Tengah berstatus siaga, Jakarta dan DI Yogyakarta waspada.','https://voksradio.com/bmkg-hujan-lebat-awal-2027-jawa-barat-siaga/',0,570],['Cikampek','Puncak arus balik diprediksi 3 Januari','Arahnya menuju Jakarta.','https://megapolitan.antaranews.com/berita/572679/jasamarga-prediksi-54844-kendaraan-kembali-menuju-jakarta-pada-3-januari-2027',0,72],['Prambanan','Tol Prambanan–Purwomartani gratis sampai 5 Januari','Dibuka dua arah pada siang hari. Pelaksanaannya mengikuti keputusan polisi.','https://news.harianjogja.com/r-1282986/nataru-2027-tol-prambanan-purwomartani-gratis-dan-dibuka-2-arah',495,570]].map(([ruas,judul,isi,url,a,b])=>({ruas,judul,isi,url,a,b,sumber:'',waktu:''}));
-const okList=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.judul==='string').slice(0,40).map(x=>({ruas:String(x.ruas||'Rute').slice(0,40),judul:x.judul.slice(0,220),isi:typeof x.isi==='string'?x.isi.slice(0,400):'',sumber:typeof x.sumber==='string'?x.sumber.slice(0,60):'',waktu:typeof x.waktu==='string'?x.waktu:'',a:+x.a||0,b:x.b==null?570:+x.b||0,url:typeof x.url==='string'&&x.url.startsWith('https://')?x.url:''})):[];
-const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const DEF={from:'jkt',to:'yog',dep:270,mode:'full',w:62,rot:true,auto:true,voice:false,dark:false,follow:true,api:'',tt:'',news:null,when:0,last:0,chk:{}};
-let PS={pk:0,v:80,on:false},WX=null,TF=null,wxBusy=false,tfBusy=false,wxTry=0,tfTry=0,gps0=0,arrived=0,wxErr='',tfErr='';
-let S={...DEF},T=[],D=[],RT=null,G=null,gerr='',watch=null,vavg=0,since=0,stillAt=0,ax=null,map=null,lay=null,posM=null,talking=false,busy=false,wl=null,nI=0,hold=0,lastTick=0;
-const persist=()=>LS.set('rute-jawa',JSON.stringify(S));
-const P=id=>PL.find(p=>p.id===id);
-const seg=[[0,414,85],[414,550,75],[550,570,26.7]];
-const mins=(a,b)=>{const lo=Math.min(a,b),hi=Math.max(a,b);return seg.reduce((m,[s,e,v])=>m+Math.max(0,Math.min(hi,e)-Math.max(lo,s))/v*60,0)};
-const f=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')};
-const dur=m=>[m>=60&&Math.floor(m/60)+' jam',m%60&&m%60+' menit'].filter(Boolean).join(' ');
-const rp=k=>k>=1000?'Rp'+(k/1000).toLocaleString('id-ID',{maximumFractionDigits:2})+' juta':'Rp'+k+' ribu';
-const hm=t=>new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).format(t).replace(':','.');
-const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
-const rad=Math.PI/180,hav=(a,b)=>{const x=(b[1]-a[1])*rad*Math.cos((a[0]+b[0])/2*rad),y=(b[0]-a[0])*rad;return Math.sqrt(x*x+y*y)*6371};
-const open=()=>location.hash==='#mengemudi';
-const key=()=>S.from+'-'+S.to;
-
-// ---- rencana
-const build=()=>{const a=P(S.from),b=P(S.to),dir=Math.sign(b.km-a.km),L0=RA[dir].filter(r=>(r.km-a.km)*dir>40&&(b.km-r.km)*dir>40);
-T=[{n:a.n,km:a.km,rest:0,ll:a.ll,q:a.q,d:a.id==='yog'?'Masuk tol lewat Purwomartani bila masih dibuka, atau GT Prambanan':'Berangkat dengan tangki penuh'},...L0.map(r=>({...r,q:r.ll.join(),stop:1}))];
-if(b.id==='yog')T.push({n:'Keluar tol',km:550,rest:0,pass:1,d:'Lewat Purwomartani bila dibuka, atau GT Prambanan'});
-T.push({n:b.n,km:b.km,rest:0,ll:b.ll,q:b.q,d:'Tujuan akhir'});
-let t=0;T.forEach((s,i)=>{if(i){s.leg=Math.round((mins(T[i-1].km,s.km)+(i===1?a.acc:0)+(i===T.length-1?b.acc:0))/5)*5;t+=s.leg}s.arr=t;t+=s.rest;s.dep=t});
-D=T.filter(s=>!s.pass);return{a,b,stops:L0}};
-const render=()=>{const{a,b,stops}=build(),L=T.length-1,km=Math.abs(b.km-a.km),enc=encodeURIComponent;
-$('from').value=S.from;$('to').value=S.to;$('dep').value=S.dep;
-$('dst').textContent=b.s;$('arr').textContent=f(S.dep+T[L].arr);
-$('sum').textContent=`${a.n} ke ${b.n} lewat tol, ±${km} km, ${stops.length?stops.length+' kali istirahat':'tanpa istirahat terjadwal'}. Total sekitar ${dur(T[L].arr)}.`;
-$('route').href=`https://www.google.com/maps/dir/?api=1&origin=${enc(a.q)}&destination=${enc(b.q)}${stops.length?'&waypoints='+stops.map(s=>s.ll.join()).join('%7C'):''}&travelmode=driving`;
-$('tl').innerHTML=T.map((s,i)=>{const c=(S.dep+s.arr)%1440,late=s.pass&&(c>=1020||c<420);
-return`<li><div class="h">${f(S.dep+s.arr)}</div><div class="b"><h3>${s.stop?'Rest area ':''}${s.n}</h3><p class="do">${i===L?'Tiba':s.d+(s.rest?`, ${s.rest} menit. Jalan lagi ${f(S.dep+s.dep)}`:'')}</p>${s.t?`<p>${s.t}</p>`:''}${s.pass?(late?'<p class="warn">Dengan jam ini, jalur fungsional Purwomartani mungkin ditutup. Siapkan keluar di GT Prambanan.</p>':'<p>Jalur fungsional Purwomartani gratis sampai 5 Januari 2027. Usahakan lewat sebelum 17.00.</p>'):''}${s.stop?`<a href="https://www.google.com/maps/search/?api=1&query=${s.ll.join()}&query_place_id=${s.id}">Lihat di Google Maps</a>`:''}${i<L?`<div class="leg">Menyetir ±${dur(T[i+1].leg)}</div>`:''}</div></li>`}).join('');
-const fuel=Math.round(km/KM_PER_LITER*HARGA_BBM/10000)*10,toll=a.toll!=null&&b.toll!=null?Math.abs(b.toll-a.toll):null;
-$('ch').textContent=toll!=null?`Siapkan ±${rp(Math.round(fuel+toll/1000))} sekali jalan`:`Siapkan bensin ±${rp(fuel)}, ditambah tol`;
-$('c1').textContent='±'+rp(fuel);$('c2').textContent=toll!=null?'Rp'+toll.toLocaleString('id-ID'):'Belum didata';
-$('c2d').textContent=toll!=null?'Tarif tol antar-ruas, bisa sedikit berbeda menurut gerbang keluar':'Tarif tol untuk rute lewat Solo belum didata';
-$('c3').textContent=toll!=null?rp(Math.ceil(toll*1.2/50000)*50):'–';
-$('pw').hidden=a.id!=='yog'&&b.id!=='yog';persist();loadRoute();showNews()};
-
-// ---- garis rute dan posisi
-const snap=ll=>{const p=RT.pts,c=RT.cum,cl=Math.cos(ll[0]*rad);let best=1e9,bi=0,bt=0;
-for(let i=0;i<p.length-1;i++){const ax=(p[i][1]-ll[1])*cl,ay=p[i][0]-ll[0],dx=(p[i+1][1]-p[i][1])*cl,dy=p[i+1][0]-p[i][0],l=dx*dx+dy*dy;let t=l?-(ax*dx+ay*dy)/l:0;t=t<0?0:t>1?1:t;const x=ax+dx*t,y=ay+dy*t,d=x*x+y*y;if(d<best){best=d;bi=i;bt=t}}
-return{km:c[bi]+(c[bi+1]-c[bi])*bt,off:Math.sqrt(best)*111.32}};
-const setRoute=(pts,exact)=>{const cum=[0];for(let i=1;i<pts.length;i++)cum[i]=cum[i-1]+hav(pts[i-1],pts[i]);RT={pts,cum,total:cum[cum.length-1],exact,k:key()};arrived=0;
-D.forEach((s,i)=>{s.at=!i?0:i===D.length-1?RT.total:snap(s.ll).km});
-$('rstat').textContent=exact?`Garis rute sesuai jalan sudah tersimpan (${Math.round(RT.total)} km).`:'Garis rute masih perkiraan kasar. Buka aplikasi saat ada internet supaya garis sesuai jalan terunduh.';drawRoute();tick(true)};
-const rough=()=>{const a=P(S.from),b=P(S.to),lo=Math.min(a.km,b.km),hi=Math.max(a.km,b.km),mid=R.filter(p=>p[0]>lo&&p[0]<hi).map(p=>[p[2],p[1]]);if(a.km>b.km)mid.reverse();return[a.ll,...mid,b.ll]};
-// Rest area di antara awal dan tujuan dipakai sebagai titik lewat, supaya garis rute tetap di jalan tol (tanpa itu server memilih jalan biasa lewat Purwokerto).
-const loadRoute=async force=>{const k=key(),a=P(S.from),b=P(S.to),dir=Math.sign(b.km-a.km),via=[a.ll,...RA[dir].filter(r=>(r.km-a.km)*dir>5&&(b.km-r.km)*dir>5).map(r=>r.ll),b.ll];let c=null;if(!force)try{c=JSON.parse(LS.get('rute2-'+k))}catch{}
-if(Array.isArray(c)&&c.length>20){setRoute(c,true);return}
-if(!RT||RT.k!==k||force)setRoute(rough(),false);
-if(!navigator.onLine)return;
-try{const r=await fetch(`${ROUTER}${via.map(p=>p[1]+','+p[0]).join(';')}?overview=full&geometries=geojson`),j=await r.json(),g=j.routes[0].geometry.coordinates.map(p=>[+p[1].toFixed(5),+p[0].toFixed(5)]);
-if(g.length>20&&key()===k){LS.set('rute2-'+k,JSON.stringify(g));setRoute(g,true)}}catch{}};
-const short=(s,i)=>s.stop?s.n.split(' ').slice(0,2).join(' '):P(i?S.to:S.from).s;
-const initMap=()=>{if(map||!window.L)return;map=L.map('map',{zoomControl:false});
-L.tileLayer(TILES,{maxZoom:18,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');lay=L.layerGroup().addTo(map);posM=L.marker([0,0],{icon:L.divIcon({className:'me',html:'<div class="still"></div>',iconSize:[26,26],iconAnchor:[13,13]}),interactive:false,zIndexOffset:1000});
-map.on('dragstart',()=>{S.follow=false;flw()});const far=()=>$('map').classList.toggle('far',map.getZoom()<9);map.on('zoomend',far);far();map.setView(P(S.from).ll,10)};
-const drawRoute=()=>{if(!map||!RT)return;lay.clearLayers();L.polyline(RT.pts,{color:'#1d7bf0',weight:6,opacity:.9,dashArray:RT.exact?null:'2 12'}).addTo(lay);
-D.forEach((s,i)=>L.circleMarker(s.ll,{radius:7,color:'#04101f',weight:3,fillColor:'#fff',fillOpacity:1}).bindTooltip(short(s,i),{permanent:true,direction:'top',className:'tt',offset:[0,-6]}).addTo(lay));
-if(!S.follow||!G)map.fitBounds(L.latLngBounds(RT.pts),{padding:[24,24]})};
-const flw=()=>{$('flw').textContent=S.follow?'Seluruh rute':'Ikuti posisi'};
-const startGPS=()=>{if(!navigator.geolocation){gerr='Browser ini tidak menyediakan GPS.';return}if(watch!=null)return;let prev=null,ref=null;gps0=Date.now();
-watch=navigator.geolocation.watchPosition(p=>{const c=p.coords,t=p.timestamp||Date.now(),ll=[c.latitude,c.longitude];let v=c.speed;
-if(v==null||isNaN(v)){if(ref&&t-ref.t>500){v=hav(ref.ll,ll)*1e6/(t-ref.t);ref={ll,t}}else{v=prev?prev.v:0;if(!ref)ref={ll,t}}}if(v>55)v=0;
-G={ll,v,acc:c.accuracy,hd:c.heading,t};prev=G;gerr='';const kmh=v*3.6;if(kmh>30)vavg=vavg?vavg*.98+kmh*.02:kmh;
-if(kmh>7){if(!since)since=t;stillAt=0}else{if(!stillAt)stillAt=t;if(t-stillAt>48e4)since=0}tick()},
-e=>{gerr=e.code===1?'Izin lokasi ditolak. Izinkan lokasi untuk aplikasi ini di pengaturan browser.':'Sinyal GPS belum didapat.';tick(true)},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})};
-const stopGPS=()=>{if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}};
-const kmTxt=k=>k<1?Math.max(50,Math.round(k*20)*50)+' m':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
-const tick=now=>{if(!open()||!RT)return;const t=Date.now();if(!now&&t-lastTick<900)return;lastTick=t;
-const a=P(S.from),b=P(S.to),L=D.length-1,clk=hm(t)+' WIB',sn=G&&snap(G.ll),far=sn&&sn.off>30,kmh=G?Math.round(G.v*3.6):0;let tgt=D[1];
-if(!G||far){$('dl').textContent=(far?'Posisi Anda sekitar '+kmTxt(sn.off)+' dari rute':gerr||'Mencari sinyal GPS…')+' · '+clk;$('dn').textContent=tgt.n;$('dk').textContent='±'+kmTxt(tgt.at);$('de').textContent='dari titik awal';$('dd').textContent=tgt.d;ax=null;PS={pk:0,v:80,on:false}}
-else{const pk=sn.km,v=vavg?Math.min(95,Math.max(50,vavg*.95)):80;if(arrived&&(!D[arrived]||pk<D[arrived].at-1))arrived=0;if(kmh<8)D.forEach((s,j)=>{if(j>arrived&&j<L&&Math.abs(s.at-pk)<=.5&&hav(G.ll,s.ll)<.35)arrived=j});let i=1;while(i<L&&(i<=arrived||D[i].at-pk<-.25))i++;tgt=D[i];PS={pk,v,on:true,i};
-const rem=Math.max(0,tgt.at-pk),near=D.find((s,j)=>j&&hav(G.ll,s.ll)<(j===L?.6:.35)),rests=D.slice(i,L).reduce((m,s)=>m+s.rest,0),end=t+((RT.total-pk)/v*60+rests)*6e4;
-ax=a.km+(b.km-a.km)*Math.min(1,pk/RT.total);
-if(near===D[L]){$('dl').textContent='Perjalanan selesai · '+clk;$('dn').textContent='Sudah di '+b.s;$('dk').textContent='';$('de').textContent='Selamat beristirahat.';$('dd').textContent=''}
-else{$('dl').textContent=(near&&kmh<8?'Istirahat. Berikutnya':'Menuju')+' · '+clk+' · '+kmh+' km/j';$('dn').textContent=tgt.n;$('dk').textContent=kmTxt(rem);
-$('de').textContent='tiba '+hm(t+rem/v*36e5)+(i<L?' · '+b.s+' '+hm(end):'');
-$('dd').textContent=RT.exact&&sn.off>1.5?'Di luar garis rute, sekitar '+kmTxt(sn.off):tgt.d}}
-if(G&&map&&S.mode!=='side'){posM.setLatLng(G.ll);if(!map.hasLayer(posM))posM.addTo(map);const e=posM.getElement()?.firstChild;if(e){const hd=G.hd!=null&&!isNaN(G.hd)&&kmh>5;e.className=hd?'':'still';e.style.transform=hd?`rotate(${G.hd}deg)`:''}
-if(S.follow){const z=Math.max(map.getZoom(),14),sz=map.getSize();map.setView(map.unproject(map.project(G.ll,z).subtract([sz.x*.14,sz.y*.14]),z),z,{animate:!matchMedia('(prefers-reduced-motion:reduce)').matches})}}
-$('nav').href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(tgt.q)+(tgt.id?'&destination_place_id='+tgt.id:'')+'&travelmode=driving&dir_action=navigate';
-const h=since?(t-since)/6e4:0;$('rest').hidden=h<150;if(h>=150)$('rest').textContent='Sudah menyetir lebih dari 2,5 jam. Masuk rest area terdekat.';
-if(S.mode!=='full'&&S.auto&&S.api&&!busy&&navigator.onLine&&t-S.last>6e5)loadNews();side()};
-
-// ---- mode pendamping: cuaca, lalu lintas, dan berita di depan, tanpa peta
-const at=k=>{const c=RT.cum,p=RT.pts;k=Math.max(0,Math.min(RT.total,k));let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=k)lo=m;else hi=m}const f=c[hi]>c[lo]?(k-c[lo])/(c[hi]-c[lo]):0;return[p[lo][0]+(p[hi][0]-p[lo][0])*f,p[lo][1]+(p[hi][1]-p[lo][1])*f]};
-// jam tiba di titik d km di depan, termasuk istirahat terjadwal di perhentian sebelum titik itu
-const eta=(d,t)=>t+(d/PS.v*60+D.slice(1,-1).reduce((m,s)=>m+(s.at>PS.pk+.25&&s.at<PS.pk+d-.05?s.rest:0),0))*6e4;
-const box=(cls,a,b,c)=>{const e=el('div','');e.className=cls;e.append(el('small',a),el('b',b),el('span',c));return e};
-const WMO=c=>c===0?'Cerah':c<=2?'Cerah berawan':c===3?'Berawan':c<=48?'Berkabut':c<=57?'Gerimis':c<=61?'Hujan ringan':c===63?'Hujan sedang':c<=67?'Hujan lebat':c<=77?'Salju':c===80?'Hujan ringan':c===81?'Hujan sedang':c===82?'Hujan lebat':c<=86?'Salju':'Hujan petir';
-const stale=(o,ms,km)=>!o||o.k!==RT.k+RT.exact||Date.now()-o.t>ms||Math.abs(PS.pk-o.pk)>km;
-const loadWx=async force=>{const t=Date.now();if(wxBusy||!RT||!navigator.onLine||t-wxTry<(force?5e3:wxErr?12e4:0)||(!force&&!stale(WX,18e5,10)))return;
-const pk=PS.pk,ds=CUACA_KM.filter((d,i)=>!i||pk+d<=RT.total),pts=ds.map(d=>at(pk+d));wxBusy=true;wxTry=t;paintWx();
-// posisi dibulatkan ke ±1 km: cukup untuk cuaca, dan posisi persis tidak perlu dikirim
-try{const r=await fetch(`${CUACA}?latitude=${pts.map(p=>p[0].toFixed(2))}&longitude=${pts.map(p=>p[1].toFixed(2))}&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&forecast_hours=8&timeformat=unixtime&timezone=Asia%2FJakarta`);if(!r.ok)throw 0;
-let j=await r.json();if(!Array.isArray(j))j=[j];const h=j.map(x=>x.hourly);if(h.length!==ds.length||h.some(x=>!x||!Array.isArray(x.time)||!x.time.length))throw 0;WX={t,pk,k:RT.k+RT.exact,ds,h};wxErr=''}catch{wxErr='Cuaca belum bisa dimuat.'}wxBusy=false;paintWx()};
-const paintWx=()=>{const t=Date.now();$('wxs').textContent=wxBusy?'Memuat cuaca…':[WX?'Diperbarui '+hm(WX.t)+' WIB.':'',wxErr,navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');
-$('wx').replaceChildren(...(WX&&WX.k===RT.k+RT.exact?WX.ds:[]).map((d,i)=>{const h=WX.h[i],left=WX.pk+d-PS.pk;if(left<-3)return null;const e=eta(Math.max(0,left),t);let j=0;while(j<h.time.length-1&&h.time[j+1]*1e3<=e)j++;
-const c=h.weather_code?.[j],mm=h.precipitation?.[j]??0,pr=h.precipitation_probability?.[j],tp=h.temperature_2m?.[j];
-return box(c>=95||c===65||c===82||mm>=5?'w2':c>=51||mm>=.5?'w1':'w0',left<3?'Di posisi sekarang':kmTxt(left)+' lagi · '+hm(e),(tp!=null?Math.round(tp)+'° ':'')+(c!=null?WMO(c):''),pr!=null?'Hujan '+pr+'%'+(mm>=.1?' · '+mm.toFixed(1).replace('.',',')+' mm':''):'')}).filter(Boolean))};
-const loadTf=async force=>{const t=Date.now();if(tfBusy||!S.tt||!RT||!RT.exact||!navigator.onLine||t-tfTry<(force?5e3:tfErr?12e4:0)||(!force&&!stale(TF,3e5,5)))return;
-const pk=PS.pk,ds=LALIN_KM.filter(d=>pk+d<=RT.total);tfBusy=true;tfTry=t;paintTf();
-const r=await Promise.all(ds.map(async d=>{const p=at(pk+d);try{const x=await fetch(`${LALIN}?point=${p[0].toFixed(5)},${p[1].toFixed(5)}&unit=kmph&key=${encodeURIComponent(S.tt)}`);if(x.status===403)return{bad:1};if(!x.ok)return null;
-const f=(await x.json()).flowSegmentData;return f&&typeof f.currentSpeed==='number'?{c:f.currentSpeed,f:+f.freeFlowSpeed||0,x:f.roadClosure===true}:null}catch{return null}}));
-tfErr=r.some(x=>x&&x.bad)?'Kunci TomTom ditolak. Periksa di Pengaturan lalu lintas.':ds.length&&r.every(x=>!x)?'Lalu lintas belum bisa dimuat.':'';if(!tfErr)TF={t,pk,k:RT.k+RT.exact,ds,r};tfBusy=false;paintTf()};
-const paintTf=()=>{$('tfs').hidden=!S.tt;if(!S.tt)return;$('tfm').textContent=tfBusy?'Memuat lalu lintas…':[!RT.exact?'Menunggu garis rute sesuai jalan.':TF?'Diperbarui '+hm(TF.t)+' WIB.':'',tfErr,navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');
-$('tf').replaceChildren(...(TF&&TF.k===RT.k+RT.exact?TF.ds:[]).map((d,i)=>{const x=TF.r[i],left=TF.pk+d-PS.pk;if(!x||x.bad||left<0)return null;const q=x.f?x.c/x.f:1;
-return box(x.x||q<.5?'w2':q<.8?'w1':'w0',kmTxt(left)+' lagi',x.x?'Ditutup':x.c+' km/j',x.x?'Jalan ditutup di titik ini':(q<.5?'Macet':q<.8?'Padat':'Lancar')+(x.f?', biasanya '+x.f+' km/j':''))}).filter(Boolean))};
-const ahead=()=>{const src=S.news&&S.news.length?S.news:base,a=P(S.from),b=P(S.to),c=ax??a.km,e=b.km>a.km?Math.min(b.km,c+100):Math.max(b.km,c-100),lo=Math.min(c,e),hi=Math.max(c,e);return src.filter(n=>n.b>=lo&&n.a<=hi).sort((x,y)=>(x.b-x.a)-(y.b-y.a)).slice(0,5)};
-const side=()=>{if(S.mode!=='side'||!RT)return;const t=Date.now();for(const[a,b]of[['dl','sl'],['dn','sn'],['dk','sk'],['de','se'],['dd','sd']])$(b).textContent=$(a).textContent;$('nav2').href=$('nav').href;
-paintWx();paintTf();const l=ahead();$('sb').replaceChildren(...(l.length?l.map(n=>{const li=el('li','');li.append(el('small',meta(n)),el('b',n.judul));return li}):[el('li','Tidak ada berita untuk 100 km ke depan.')]));
-const st=D.slice(PS.i||1).filter(s=>s!==D[D.length-1]||s.at>PS.pk+.25);$('sst').replaceChildren(...(st.length?st.map(s=>{const li=el('li','');li.append(el('b',(s.stop?'Rest area ':'')+s.n),el('span',kmTxt(Math.max(0,s.at-PS.pk))+' · tiba '+hm(eta(Math.max(0,s.at-PS.pk),t))));return li}):[el('li','Sudah di tujuan.')]));
-if(G||gerr||Date.now()-gps0>12e3){loadWx();loadTf()}};
-
-// ---- berita
-const ago=w=>{const t=Date.parse(w);if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+' menit lalu':m<1440?Math.round(m/60)+' jam lalu':Math.round(m/1440)+' hari lalu'};
-const list=()=>{const src=S.news&&S.news.length?S.news:base,c=ax??P(S.from).km,e=P(S.to).km,lo=Math.min(c,e),hi=Math.max(c,e),r=src.filter(n=>n.b>=lo&&n.a<=hi);return r.length?r:src};
-const meta=n=>[n.ruas,n.sumber,ago(n.waktu)].filter(Boolean).join(' · ');
-const whenTxt=()=>S.news&&S.when?'Diperbarui '+hm(S.when)+' WIB':'Dicek 1 Januari 2027';
-const status=m=>{$('nstat').textContent=(m||whenTxt())+(S.api?'':'. Berita langsung belum diatur; lihat Pengaturan di bawah.');$('nwhen').textContent=m||whenTxt()};
-const card=()=>{const l=list();nI=(nI%l.length+l.length)%l.length;const n=l[nI];$('nr').textContent=meta(n);$('nj').textContent=n.judul;$('ni').textContent=n.isi;$('nn').textContent=(nI+1)+'/'+l.length;$('ncard').scrollTop=0};
-const showNews=m=>{status(m);$('news').replaceChildren(...list().slice(0,12).map(n=>{const li=el('li','');li.append(el('small',meta(n)),el('h3',n.judul));if(n.isi)li.append(el('p',n.isi));if(n.url){const a=el('a','Buka berita');a.href=n.url;a.rel='noopener';li.append(a)}return li}));card();
-for(const i of['fresh','nfresh'])$(i).hidden=!S.api};
-const setBusy=b=>{busy=b;for(const i of['fresh','nfresh'])$(i).disabled=b;$('fresh').textContent=b?'Memuat…':'Perbarui berita';$('nfresh').textContent=b?'Memuat…':'Perbarui'};
-const loadNews=async()=>{if(!S.api||busy)return;setBusy(true);S.last=Date.now();status('Memuat berita…');
-try{const r=await fetch(S.api,{cache:'no-store'}),j=await r.json(),l=okList(j.items),old=new Set((S.news||[]).map(n=>n.url)),fresh=l.filter(n=>!old.has(n.url));
-if(l.length){const first=!S.news;S.news=l;S.when=Date.now();nI=0;showNews();side();if(S.voice&&open()&&!first&&fresh.length&&!talking)say('Berita baru. '+fresh.slice(0,3).map(n=>n.ruas+'. '+n.judul).join('. '))}else showNews('Layanan tidak mengembalikan berita')}
-catch{showNews('Gagal memuat berita. Periksa sinyal atau alamat layanan')}setBusy(false);persist()};
-const label=()=>{$('read').textContent=talking?'Hentikan suara':'Bacakan';$('nsay').textContent=talking?'Hentikan':'Bacakan'};
-const say=x=>{const sp=window.speechSynthesis;if(!sp)return;if(talking){sp.cancel();talking=false;label();return}const u=new SpeechSynthesisUtterance(x);u.lang='id-ID';u.onend=u.onerror=()=>{talking=false;label()};talking=true;label();sp.speak(u)};
-const newsText=()=>'Berita rute. '+list().slice(0,4).map(n=>n.ruas+'. '+n.judul+'. '+n.isi).join(' ');
-
-// ---- tampilan mode mengemudi
-const rot=()=>S.rot&&S.mode!=='side'&&innerHeight>innerWidth&&innerWidth<=600;
-// tanpa kunci landscape, layar ikut posisi HP: saat potret, berita pindah ke bawah peta
-const port=()=>!rot()&&S.mode==='split'&&innerHeight>innerWidth;
-const lockO=async()=>{if(!S.rot){try{screen.orientation.unlock()}catch{}return'Layar mengikuti posisi HP.'}try{await screen.orientation.lock('landscape');return'Landscape terkunci.'}catch{return'HP menolak dikunci ke landscape, jadi tampilan diputar oleh aplikasi.'}};
-const fit=()=>{const d=$('drive'),r=rot();d.classList.toggle('rot',r);d.classList.toggle('port',port());$('dv').setAttribute('aria-orientation',port()?'horizontal':'vertical');d.style.width=r?innerHeight+'px':'';d.style.height=r?innerWidth+'px':'';d.style.transform=r?`translateX(${innerWidth}px) rotate(90deg)`:'';
-if(map){map.invalidateSize();for(const h of[map.dragging,map.touchZoom,map.doubleClickZoom])r?h.disable():h.enable()}};
-const layout=()=>{const d=$('drive');d.classList.toggle('full',S.mode==='full');d.classList.toggle('side',S.mode==='side');$('side').hidden=S.mode!=='side';d.style.setProperty('--w',S.w+'%');$('dv').setAttribute('aria-valuenow',Math.round(S.w));$('mode').textContent=S.mode==='full'?'Berita':'Peta penuh';
-$('orot').checked=S.rot;$('oauto').checked=S.auto;$('ovoice').checked=S.voice;$('odark').checked=S.dark;$('map').classList.toggle('dark',S.dark);flw();fit()};
-// Mode pendamping dipakai di layar terpisah, jadi layar penuh dan kunci landscape dilepas.
-const unfs=()=>{try{document.fullscreenElement&&document.exitFullscreen()}catch{}try{screen.orientation?.unlock?.()}catch{}};
-const setMode=m=>{S.mode=m;$('sheet').hidden=true;if(m==='side')unfs();layout();persist();tick(true);if(m!=='side')drawRoute()};
-const wake=()=>{const no=()=>{$('wk').textContent='Layar tidak bisa dijaga tetap menyala dari aplikasi ini. Atur waktu mati layar di HP.'};try{const p=navigator.wakeLock?.request('screen');if(!p)return no();p.then(w=>{wl=w;$('wk').textContent='Layar dijaga tetap menyala.'},no)}catch{no()}};
-const route=()=>{const o=open();$('drive').hidden=!o;for(const e of document.querySelectorAll('body>header,main'))e.inert=o;document.body.style.overflow=o?'hidden':'';
-if(o){initMap();layout();drawRoute();startGPS();card();status();if(!window.L)$('dd').textContent='Peta gagal dimuat.'}
-else{stopGPS();unfs();try{wl?.release()}catch{}wl=null;$('sheet').hidden=true}tick(true)};
-
-// ---- mulai
-let o=null;try{o=JSON.parse(LS.get('rute-jawa'))}catch{}
-if(o&&typeof o==='object')for(const k in DEF)if(o[k]!=null&&(typeof o[k]===typeof DEF[k]||(DEF[k]===null&&typeof o[k]==='object')))S[k]=o[k];
-if(!P(S.from))S.from='jkt';if(!P(S.to)||S.to===S.from){S.from='jkt';S.to='yog'}
-S.dep=Math.min(1410,Math.max(0,Math.round(S.dep/30)*30))||0;S.w=Math.min(75,Math.max(35,S.w))||62;if(S.mode!=='split'&&S.mode!=='side')S.mode='full';if(!/^[\w-]{16,80}$/.test(S.tt))S.tt='';for(const p of PL)for(const q of PL)try{localStorage.removeItem('rute-'+p.id+'-'+q.id)}catch{}S.news=okList(S.news);if(!S.news.length)S.news=null;if(typeof S.chk!=='object')S.chk={};if(!/^https:\/\//.test(S.api))S.api='';
-for(const s of['from','to'])$(s).replaceChildren(...PL.map(p=>new Option(p.n,p.id)));
-for(let m=0;m<1440;m+=30)$('dep').add(new Option(f(m),m));
-$('list').innerHTML=items.map(([i,t])=>`<label class="k" for="c-${i}"><input type="checkbox" id="c-${i}"><span>${t}</span></label>`).join('');
-for(const[i]of items){const e=$('c-'+i);e.checked=!!S.chk[i];e.addEventListener('change',()=>{S.chk[i]=e.checked;persist()})}
-const pick=(me,other)=>()=>{const old=S[me];S[me]=$(me).value;if(S[me]===S[other])S[other]=old;render()};
-$('from').addEventListener('change',pick('from','to'));$('to').addEventListener('change',pick('to','from'));
-$('swap').addEventListener('click',()=>{[S.from,S.to]=[S.to,S.from];render()});
-$('dep').addEventListener('change',()=>{S.dep=+$('dep').value;render()});
-$('go2').addEventListener('click',()=>{S.mode='side';persist();wake();location.hash='mengemudi'});
-$('tt').value=S.tt;$('ttf').addEventListener('submit',e=>{e.preventDefault();const v=$('tt').value.trim();if(v&&!/^[\w-]{16,80}$/.test(v)){$('ttm').textContent='Kunci tidak dikenali. Salin ulang dari halaman TomTom, tanpa spasi.';return}S.tt=v;TF=null;tfErr='';tfTry=0;persist();$('ttm').textContent=v?'Tersimpan di perangkat ini. Lalu lintas tampil di mode pendamping.':'Dihapus. Bagian lalu lintas disembunyikan.'});
-$('sfresh').addEventListener('click',()=>{loadWx(true);loadTf(true);if(S.api)loadNews()});$('smap').addEventListener('click',()=>setMode('full'));$('mside').addEventListener('click',()=>setMode('side'));
-$('go').addEventListener('click',()=>{if(S.mode==='side')S.mode='full';try{const p=document.documentElement.requestFullscreen?.();p?.then(()=>lockO()).then(()=>setTimeout(fit,300)).catch(()=>{})}catch{}wake();location.hash='mengemudi'});
-$('api').value=S.api;$('apif').addEventListener('submit',e=>{e.preventDefault();const v=$('api').value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){$('apim').textContent='Alamat harus diawali https://';return}S.api=v;S.news=v?S.news:null;persist();$('apim').textContent=v?'Tersimpan. Memuat berita…':'Dihapus. Daftar kembali ke berita bawaan.';showNews();if(v)loadNews().then(()=>{$('apim').textContent=S.news?'Tersimpan dan berita berhasil dimuat.':'Tersimpan, tetapi berita belum bisa dimuat.'})});
-$('fresh').addEventListener('click',loadNews);$('nfresh').addEventListener('click',loadNews);
-if(window.speechSynthesis){$('read').hidden=$('nsay').hidden=false;label()}
-$('read').addEventListener('click',()=>say(newsText()));
-$('nsay').addEventListener('click',()=>say([$('dl').textContent.split(' · ')[0],$('dn').textContent+',',$('dk').textContent+'.',newsText()].join(' ')));
-$('np').addEventListener('click',()=>{nI--;hold=Date.now()+6e4;card()});$('nx').addEventListener('click',()=>{nI++;hold=Date.now()+6e4;card()});
-$('flw').addEventListener('click',()=>{S.follow=!S.follow;flw();persist();if(!map)return;if(S.follow&&G)map.setView(G.ll,15);else if(RT)map.fitBounds(L.latLngBounds(RT.pts),{padding:[24,24]})});
-$('zin').addEventListener('click',()=>map?.zoomIn());$('zout').addEventListener('click',()=>map?.zoomOut());
-$('mode').addEventListener('click',()=>setMode(S.mode==='full'?'split':'full'));$('mfull').addEventListener('click',()=>setMode('full'));$('msplit').addEventListener('click',()=>setMode('split'));
-for(const i of['menu','menu2'])$(i).addEventListener('click',()=>{$('fm').textContent=[G?'Akurasi GPS sekitar '+Math.round(G.acc)+' m.':gerr||'Menunggu sinyal GPS.',RT&&RT.exact?'Garis rute sesuai jalan.':'Garis rute masih perkiraan.',document.fullscreenElement?'Layar penuh aktif.':'Layar penuh belum aktif.',rot()?'Tampilan diputar oleh aplikasi, peta tidak bisa digeser.':S.rot?'':'Layar mengikuti posisi HP.',navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');$('sheet').hidden=false;$('mclose').focus()});
-$('mclose').addEventListener('click',()=>{$('sheet').hidden=true;$(S.mode==='side'?'menu2':'menu').focus()});
-$('exit').addEventListener('click',()=>{location.hash='rencana'});
-$('mfs').addEventListener('click',async()=>{const m=[];try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();m.push('Layar penuh aktif.')}catch{m.push('Layar penuh ditolak HP.')}m.push(await lockO());$('fm').textContent=m.join(' ');setTimeout(fit,300)});
-$('reroute').addEventListener('click',async()=>{$('fm').textContent='Memuat garis rute…';await loadRoute(true);$('fm').textContent=RT.exact?'Garis rute sesuai jalan berhasil dimuat.':'Belum berhasil. Garis perkiraan masih dipakai.'});
-for(const[i,k]of[['orot','rot'],['oauto','auto'],['ovoice','voice'],['odark','dark']])$(i).addEventListener('change',async()=>{S[k]=$(i).checked;persist();if(k==='rot'&&S.mode!=='side'&&(!S.rot||document.fullscreenElement)){$('fm').textContent=await lockO();setTimeout(fit,300)}layout()});
-const dv=$('dv'),setW=w=>{S.w=Math.min(75,Math.max(35,w));layout()};
-dv.addEventListener('pointerdown',e=>{dv.setPointerCapture(e.pointerId);const mv=x=>setW((rot()||port()?x.clientY/innerHeight:x.clientX/innerWidth)*100),up=()=>{dv.removeEventListener('pointermove',mv);persist()};dv.addEventListener('pointermove',mv);dv.addEventListener('pointerup',up,{once:true});dv.addEventListener('pointercancel',up,{once:true})});
-dv.addEventListener('keydown',e=>{if(/^Arrow/.test(e.key)){setW(S.w+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-3:3));persist();e.preventDefault()}});
-// kalau layar penuh berakhir (tombol kembali, dialog izin), kunci landscape ikut dilepas supaya layar tidak tertahan miring
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)try{screen.orientation.unlock()}catch{}setTimeout(fit,300)});
-addEventListener('hashchange',route);addEventListener('resize',()=>open()&&fit());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&open()){tick(true);if(!wl)wake()}});
-setInterval(()=>tick(true),10000);setInterval(()=>{if(open()&&S.mode==='split'&&Date.now()>hold&&!talking&&$('sheet').hidden){nI++;card()}},20000);
-render();route();
-if(S.api&&navigator.onLine&&Date.now()-S.last>6e5)loadNews();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}</script></body></html>
+<script src="app.js"></script></body></html>

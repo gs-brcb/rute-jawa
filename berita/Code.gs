@@ -1,22 +1,41 @@
 /**
- * Layanan berita untuk aplikasi Rute Trans Jawa.
+ * Layanan berita untuk aplikasi Kawan Jalan.
  * Mengambil judul berita terbaru per ruas tol dari RSS Google News,
  * lalu mengembalikannya sebagai JSON yang bisa dibaca aplikasi.
  *
  * Cara pasang: lihat README.md bagian "Berita langsung".
  */
 
-// [nama ruas, kata kunci pencarian, km awal, km akhir]
+// [nama ruas, kata kunci pencarian]
+// Nama ruas dicocokkan aplikasi dengan nama ruas di data/tol.json: semua kata (4 huruf ke atas) harus ada di nama ruas itu.
+// Hapus baris ruas yang tidak pernah Anda lewati supaya layanan lebih cepat.
 const RUAS = [
-  ['Jakarta–Cikampek', 'tol "jakarta cikampek"', 0, 72],
-  ['Cipali', 'tol cipali', 72, 188],
-  ['Palikanci–Pejagan', 'tol palikanci OR "kanci pejagan"', 188, 248],
-  ['Pejagan–Pemalang', 'tol "pejagan pemalang"', 248, 312],
-  ['Pemalang–Batang', 'tol "pemalang batang"', 312, 345],
-  ['Batang–Semarang', 'tol "batang semarang"', 345, 420],
-  ['Semarang–Solo', 'tol "semarang solo"', 420, 495],
-  ['Solo–Jogja', 'tol "jogja solo" OR "solo jogja"', 495, 570],
-  ['Trans Jawa', 'tol "trans jawa" contraflow OR "one way" OR macet OR kecelakaan', 0, 570]
+  ['Jakarta–Cikampek', 'tol "jakarta cikampek" OR japek OR "layang mbz"'],
+  ['Cipali', 'tol cipali'],
+  ['Palikanci', 'tol palikanci OR "palimanan kanci"'],
+  ['Kanci–Pejagan', 'tol "kanci pejagan"'],
+  ['Pejagan–Pemalang', 'tol "pejagan pemalang"'],
+  ['Pemalang–Batang', 'tol "pemalang batang"'],
+  ['Batang–Semarang', 'tol "batang semarang" OR kalikangkung'],
+  ['Semarang–Solo', 'tol "semarang solo"'],
+  ['Solo–Yogyakarta', 'tol "jogja solo" OR "solo jogja" OR "solo yogyakarta"'],
+  ['Solo–Ngawi', 'tol "solo ngawi"'],
+  ['Ngawi–Kertosono', 'tol "ngawi kertosono"'],
+  ['Kertosono–Mojokerto', 'tol "kertosono mojokerto" OR "jombang mojokerto"'],
+  ['Surabaya–Mojokerto', 'tol "surabaya mojokerto" OR sumo'],
+  ['Surabaya–Gempol', 'tol "surabaya gempol" OR "tol porong"'],
+  ['Pandaan–Malang', 'tol "pandaan malang"'],
+  ['Pasuruan–Probolinggo', 'tol "pasuruan probolinggo" OR "gempol pasuruan"'],
+  ['Cipularang', 'tol cipularang'],
+  ['Padaleunyi', 'tol padaleunyi OR purbaleunyi'],
+  ['Cisumdawu', 'tol cisumdawu'],
+  ['Jagorawi', 'tol jagorawi'],
+  ['Bocimi', 'tol bocimi'],
+  ['JORR', 'tol jorr OR "lingkar luar jakarta"'],
+  ['Dalam Kota', 'tol "dalam kota" jakarta'],
+  ['Jakarta–Tangerang', 'tol "jakarta tangerang"'],
+  ['Tangerang–Merak', 'tol "tangerang merak"'],
+  ['Trans Jawa', 'tol "trans jawa" contraflow OR "one way" OR macet OR kecelakaan']
 ];
 const UMUR = '1d';        // seberapa baru: 1d = 24 jam terakhir
 const PER_RUAS = 8;       // maksimal berita per ruas
