@@ -82,7 +82,11 @@ select,.in{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14
 /* ---- layar perjalanan */
 #drive{position:fixed;inset:0;z-index:10;background:var(--g);container-type:size;line-height:1.35}
 .dg{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.sh{background:var(--s);border-radius:20px;padding:12px 16px}
+.sh{position:relative;background:var(--s);border-radius:20px;padding:12px 16px}
+.sm{display:none;position:absolute;top:8px;right:10px;border:0;border-radius:999px;background:var(--r);color:var(--tx);font-size:12px;font-weight:600;line-height:1;padding:6px 12px;cursor:pointer}
+#sr1{display:none;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sr1:empty{display:none!important}
+/* tombol bawah disembunyikan: menu dibuka dengan mengetuk kartu perhentian */
+#drive.tb .bar{display:none}#drive.tb .dg{grid-template-rows:auto minmax(0,1fr)}#drive.tb .sm{display:block}#drive.tb .sh{cursor:pointer}#drive.tb #sl{padding-right:70px}
 #rest{background:var(--wb);color:var(--wa);border-radius:14px;padding:8px 12px;font-weight:600;margin-bottom:8px}
 #sl{color:var(--mu);font-size:14px}
 .sr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px}
@@ -105,13 +109,13 @@ select,.in{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14
 #sheet{position:absolute;inset:0;z-index:5;background:var(--g);overflow:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}
 #sheet h2{font-size:20px;font-weight:600;margin-bottom:12px}#sheet p{color:var(--mu);font-size:14px;margin-top:10px}
 .sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
-.sg button,.sg label{min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 16px;border:0;border-radius:14px;background:var(--s);color:var(--tx);font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
+.sg button,.sg label,.sg a{text-decoration:none;min-height:52px;display:flex;align-items:center;gap:12px;padding:8px 16px;border:0;border-radius:14px;background:var(--s);color:var(--tx);font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
 .sg input{width:24px;height:24px;flex:none;accent-color:var(--tx)}.sg .p{background:var(--pb);color:var(--pt);font-weight:800;border-radius:999px;justify-content:center}
 /* jendela pendek (layar terpisah): lebih rapat, empat kartu cuaca sebaris */
-@container (max-height:520px){.sh{padding:8px 12px;border-radius:14px}#sl,#se{font-size:13px}#sn{font-size:20px}#sk{font-size:24px}#sd{display:none}.strip{margin:5px 0 0}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}
+@container (max-height:520px){.sh{padding:8px 12px;border-radius:14px}#sl,#se{font-size:13px}#sn{font-size:20px}#sk{font-size:24px}#sd{display:none}#sr1{display:block;font-size:13px}.strip{margin:5px 0 0}.sc{gap:8px}.sc h3{font-size:13px;margin-bottom:4px}
 .wx{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wx>div{padding:7px 8px}.wx small,.wx span{font-size:12px;line-height:1.25}.wx b{font-size:15px}.src{margin-top:4px}.go{min-height:48px;font-size:15px}}
-/* jendela sangat pendek (sepertiga layar, supaya Google Maps mendapat dua pertiga): kartu perhentian dua baris, daftar paling banyak dua butir per bagian */
-@container (max-width:639px) and (max-height:300px){.dg{gap:6px}.sh{padding:6px 12px}#sl,#se{font-size:12px}#sn{font-size:18px}#sk{font-size:22px}.strip{display:none}.sc{gap:6px}.ls{gap:4px}.ls li{padding:6px 10px}.lr li:nth-child(n+3),#sb li:nth-child(n+3){display:none}.go{min-height:40px;font-size:14px;padding:4px 12px}.wx>div{padding:5px 8px}}
+/* jendela sangat pendek (sepertiga layar, supaya Google Maps mendapat dua pertiga): tanpa garis perjalanan dan tanpa tombol bawah, daftar paling banyak dua butir per bagian */
+@container (max-width:639px) and (max-height:300px){.dg{gap:6px}.sh{padding:6px 12px}#sl,#se{font-size:12px}#sn{font-size:18px}#sk{font-size:22px}.strip{display:none}.sc{gap:6px}.ls{gap:4px}.ls li{padding:6px 10px}.lr li:nth-child(n+3),#sb li:nth-child(n+3){display:none}.wx>div{padding:5px 8px}.bar{display:none}.dg{grid-template-rows:auto minmax(0,1fr)}.sm{display:block;top:5px;right:8px}.sh{cursor:pointer}#sl{padding-right:70px}}
 /* jendela pendek tetapi lebar (HP miring): perhentian di kiri, daftar di kanan */
 @container (min-width:640px) and (max-height:520px){.dg{grid-template-columns:minmax(260px,36%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.sh{grid-area:1/1;align-self:start}.sc{grid-area:1/2/3/3}.bar{grid-area:2/1}}
 </style></head><body>
@@ -191,20 +195,23 @@ select,.in{width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:14
 </section>
 
 <section id="drive" hidden aria-label="Perjalanan"><div class="dg">
-<div class="sh"><p id="rest" role="alert" hidden></p><p id="sl"></p>
-<div class="sr"><h2 id="sn"></h2><b id="sk" class="num"></b></div><p id="se" class="num"></p>
+<div class="sh" id="sh"><button class="sm" id="menu2" type="button">Menu</button><p id="rest" role="alert" hidden></p><p id="sl"></p>
+<div class="sr"><h2 id="sn"></h2><b id="sk" class="num"></b></div><p id="se" class="num"></p><p id="sr1" class="num"></p>
 <div class="strip" id="strip" role="img" aria-label="Garis perjalanan"><i id="sf"></i><span id="sp" hidden></span></div><p id="sd"></p></div>
 <div class="sc" id="sc">
+<section aria-labelledby="srh"><h3 id="srh">Rest area terdekat</h3><ul id="sra" class="ls lr num"></ul></section>
 <section aria-labelledby="wxh"><h3 id="wxh">Cuaca di depan</h3><div class="wx num" id="wx"></div><p class="src"><span id="wxs" role="status"></span> <a href="https://open-meteo.com/" rel="noopener">Data cuaca: Open-Meteo.com</a></p></section>
 <section id="tfs" aria-labelledby="tfh" hidden><h3 id="tfh">Lalu lintas di depan</h3><div class="wx num" id="tf"></div><p class="src"><span id="tfm" role="status"></span> Data lalu lintas: © TomTom</p></section>
-<section aria-labelledby="srh"><h3 id="srh">Rest area terdekat</h3><ul id="sra" class="ls lr num"></ul></section>
 <section aria-labelledby="sgh"><h3 id="sgh">Gerbang tol terdekat</h3><ul id="sgt" class="ls lr num"></ul></section>
 <section aria-labelledby="sbh"><h3 id="sbh">Berita di depan</h3><ul id="sb" class="ls"></ul></section>
 <section aria-labelledby="ssh"><h3 id="ssh">Perhentian pilihan Anda</h3><ul id="sst" class="ls lr num"></ul></section></div>
 <div class="bar"><a class="go p" id="nav">Navigasi Google Maps</a><button class="go" id="bsay" hidden>Bacakan</button><button class="go" id="menu">Menu</button></div></div>
 <div id="sheet" hidden><h2>Menu</h2><div class="sg">
 <button class="p" id="mclose">Kembali</button>
+<a id="mnav" rel="noopener">Navigasi Google Maps ke perhentian berikutnya</a>
+<button id="msay" hidden>Bacakan</button>
 <label for="ogulir"><input type="checkbox" id="ogulir">Gulir otomatis</label>
+<label for="otombol"><input type="checkbox" id="otombol">Tombol bawah (selalu tersembunyi di jendela kecil)</label>
 <label for="oauto"><input type="checkbox" id="oauto">Perbarui berita tiap 10 menit</label>
 <label for="ovoice"><input type="checkbox" id="ovoice">Bacakan judul berita baru</label>
 <button id="mtema">Tema</button>

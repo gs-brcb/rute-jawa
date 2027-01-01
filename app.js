@@ -22,7 +22,7 @@ const items=[['energi','Isi penuh tangki atau baterai malam sebelumnya'],['etoll
 const okList=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.judul==='string').slice(0,60).map(x=>({ruas:String(x.ruas||'Rute').slice(0,40),judul:x.judul.slice(0,220),isi:typeof x.isi==='string'?x.isi.slice(0,400):'',sumber:typeof x.sumber==='string'?x.sumber.slice(0,60):'',waktu:typeof x.waktu==='string'?x.waktu:'',url:typeof x.url==='string'&&x.url.startsWith('https://')?x.url:''})):[];
 const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}}};
 // mobil: profil kendaraan. rc: pilihan rencana (awal, tujuan, perhentian). jalan: waktu layar perjalanan dibuka (0 bila selesai).
-const DEF={tema:'auto',mobil:null,rc:null,dep:270,jalan:0,auto:true,gulir:true,voice:false,api:'',tt:'',news:null,when:0,last:0,chk:{}};
+const DEF={bar:true,tema:'auto',mobil:null,rc:null,dep:270,jalan:0,auto:true,gulir:true,voice:false,api:'',tt:'',news:null,when:0,last:0,chk:{}};
 let PS={pk:0,v:80,on:false},WX=null,TF=null,wxBusy=false,tfBusy=false,wxTry=0,tfTry=0,gps0=0,arrived=0,wxErr='',tfErr='';
 let S={...DEF},T=[],D=[],SIM=null,RT=null,PLAN=null,TOL=null,GR=null,KD=null,G=null,gerr='',watch=null,vavg=0,since=0,stillAt=0,talking=false,busy=false,wl=null,lastTick=0,sgHold=0,raSemua=false,sibukRute=false;
 const persist=()=>LS.set('rute-jawa',JSON.stringify(S));
@@ -288,7 +288,8 @@ const beritaDi=(lo,hi)=>{const src=S.news||[],segs=PLAN&&PLAN.tol?PLAN.tol.seg.f
 const ahead=()=>beritaDi(PS.pk,PS.pk+BERITA_KM).slice(0,5);
 const baris=(a,b,c)=>{const li=el('li','');li.append(el('b',a),el('span',b));if(c)li.append(el('small',c));return li};
 const paint=()=>{const t=Date.now(),M=S.mobil,pk=PS.pk;$('sbh').textContent='Berita '+BERITA_KM+' km ke depan';paintWx();paintTf();
-const ra=PLAN.ra.filter(x=>x.at>pk+.2).slice(0,3);$('sra').replaceChildren(...(ra.length?ra.map(x=>baris(x.n+(S.rc.stops[x.id]!=null?' (pilihan Anda)':''),kmTxt(x.at-pk)+' • tiba '+hm(eta(x.at-pk,t)),tags(x,M).map(q=>q[0].trim()).join(' • '))):[el('li','Tidak ada rest area lagi di rute ini.')]));
+const ra=PLAN.ra.filter(x=>x.at>pk+.2).slice(0,3);
+{const tid=D[PS.i||1]&&D[PS.i||1].id,x=PLAN.ra.find(y=>y.at>pk+.2&&y.id!==tid),dulu=x&&tid&&PLAN.ra.some(y=>y.id===tid&&y.at<x.at);$('sr1').textContent=x?(dulu?'Rest area sesudahnya ':'Rest area terdekat ')+kmTxt(x.at-pk)+': '+x.n.replace(/ \(.*\)$/,'')+tags(x,M).filter(q=>/^SP[BK]/.test(q[0])).map(q=>' • '+q[0].trim().replace(/ \(.*\)$/,'')).join(''):''}$('sra').replaceChildren(...(ra.length?ra.map(x=>baris(x.n+(S.rc.stops[x.id]!=null?' (pilihan Anda)':''),kmTxt(x.at-pk)+' • tiba '+hm(eta(x.at-pk,t)),tags(x,M).map(q=>q[0].trim()).join(' • '))):[el('li','Tidak ada rest area lagi di rute ini.')]));
 const gt=PLAN.tol?PLAN.tol.gt.filter(x=>x.at>pk+.2).slice(0,3):[];$('sgt').replaceChildren(...(gt.length?gt.map(x=>baris(x.n,kmTxt(x.at-pk),(Math.abs(x.at-PLAN.tol.keluar.at)<.5?'Gerbang keluar Anda • ':x.jenis==='simpang'?'Simpang susun • ':x.jenis==='barrier'?'Gerbang utama, tidak ada jalan keluar • ':'')+x.ruas)):[el('li',PLAN.tol?'Tidak ada gerbang tol lagi di depan.':'Rute ini tidak lewat tol.')]));
 const l=ahead();$('sb').replaceChildren(...(l.length?l.map(n=>{const li=el('li','');li.append(el('small',meta(n)),el('b',n.judul));return li}):[el('li',S.api?'Tidak ada berita untuk '+BERITA_KM+' km ke depan.':'Berita langsung belum diatur di Pengaturan.')]));
 const st=D.slice(PS.i||1).filter(s=>s!==D[D.length-1]||s.at>pk+.25);$('sst').replaceChildren(...(st.length?st.map(s=>baris(s.n,kmTxt(Math.max(0,s.at-pk))+' • tiba '+hm(eta(Math.max(0,s.at-pk),t)),s.stop?s.d+', '+s.rest+' menit':'')):[el('li','Sudah di tujuan.')]));
@@ -312,7 +313,7 @@ const loadNews=async()=>{if(!S.api||busy)return;setBusy(true);S.last=Date.now();
 try{const r=await fetch(S.api,{cache:'no-store'}),j=await r.json(),l=okList(j.items),old=new Set((S.news||[]).map(n=>n.url)),fresh=l.filter(n=>!old.has(n.url));
 if(l.length){const first=!S.news;S.news=l;S.when=Date.now();showNews();tick(true);if(S.voice&&open()&&!first&&fresh.length&&!talking)say('Berita baru. '+fresh.slice(0,3).map(n=>n.ruas+'. '+n.judul).join('. '))}else showNews('Layanan tidak mengembalikan berita')}
 catch{showNews('Gagal memuat berita. Periksa sinyal atau alamat layanan')}setBusy(false);persist()};
-const label=()=>{$('read').textContent=talking?'Hentikan suara':'Bacakan';$('bsay').textContent=talking?'Hentikan':'Bacakan'};
+const label=()=>{$('read').textContent=talking?'Hentikan suara':'Bacakan';$('bsay').textContent=$('msay').textContent=talking?'Hentikan':'Bacakan'};
 const hush=()=>{if(talking){window.speechSynthesis?.cancel();talking=false;label()}};
 const say=x=>{const sp=window.speechSynthesis;if(!sp)return;if(talking)return hush();const u=new SpeechSynthesisUtterance(x);u.lang='id-ID';u.onend=u.onerror=()=>{talking=false;label()};talking=true;label();sp.speak(u)};
 const spoken=n=>n.ruas+'. '+n.judul+'.';
@@ -323,7 +324,7 @@ const brief=()=>[$('sl').textContent.split(' • ')[0],$('sn').textContent+',',$
 // ---- layar perjalanan
 const wake=()=>{const no=()=>{$('wk').textContent='Layar tidak bisa dijaga tetap menyala dari aplikasi ini. Atur waktu mati layar di HP.'};try{const p=navigator.wakeLock?.request('screen');if(!p)return no();p.then(w=>{wl=w;$('wk').textContent='Layar dijaga tetap menyala.'},no)}catch{no()}};
 const route=()=>{if(open()&&!siap()){history.replaceState(null,'','#rencana')}const o=open();$('drive').hidden=!o;document.querySelector('.wrap').inert=o;document.body.style.overflow=o?'hidden':'';
-if(o){S.jalan=Date.now();persist();$('ogulir').checked=S.gulir;$('oauto').checked=S.auto;$('ovoice').checked=S.voice;startGPS();if(!wl||wl.released)wake()}
+if(o){S.jalan=Date.now();persist();$('ogulir').checked=S.gulir;$('otombol').checked=S.bar!==false;$('drive').classList.toggle('tb',S.bar===false);$('oauto').checked=S.auto;$('ovoice').checked=S.voice;startGPS();if(!wl||wl.released)wake()}
 else{if(S.jalan){S.jalan=0;persist()}stopGPS();hush();try{wl?.release()}catch{}wl=null;$('sheet').hidden=true}tick(true)};
 
 // ---- mulai
@@ -361,11 +362,14 @@ $('raS').addEventListener('click',()=>{S.rc.stops=Object.fromEntries(saran().map
 $('tt').value=S.tt;$('ttf').addEventListener('submit',e=>{e.preventDefault();const v=$('tt').value.trim();if(v&&!/^[\w-]{16,80}$/.test(v)){$('ttm').textContent='Kunci tidak dikenali. Salin ulang dari halaman TomTom, tanpa spasi.';return}S.tt=v;TF=null;tfErr='';tfTry=0;persist();$('ttm').textContent=v?'Tersimpan di perangkat ini. Lalu lintas tampil saat perjalanan.':'Dihapus. Bagian lalu lintas disembunyikan.'});
 $('api').value=S.api;$('apif').addEventListener('submit',e=>{e.preventDefault();const v=$('api').value.trim();if(v&&!/^https:\/\/\S+$/.test(v)){$('apim').textContent='Alamat harus diawali https://';return}S.api=v;S.news=v?S.news:null;persist();$('apim').textContent=v?'Tersimpan. Memuat berita…':'Dihapus.';showNews();if(v)loadNews().then(()=>{$('apim').textContent=S.news?'Tersimpan dan berita berhasil dimuat.':'Tersimpan, tetapi berita belum bisa dimuat.'})});
 $('fresh').addEventListener('click',loadNews);
-if(window.speechSynthesis){$('bsay').hidden=false;label()}
+if(window.speechSynthesis){$('bsay').hidden=$('msay').hidden=false;label()}
 $('read').addEventListener('click',()=>say('Berita rute. '+list().slice(0,4).map(n=>spoken(n)+' '+n.isi).join(' ')));
 $('bsay').addEventListener('click',()=>say(brief()));
-$('menu').addEventListener('click',()=>{$('fm').textContent=[G?'Akurasi GPS sekitar '+Math.round(G.acc)+' m.':gerr||'Menunggu sinyal GPS.',PLAN&&PLAN.exact?'Garis rute sesuai jalan.':'Garis rute masih perkiraan.',navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');$('sheet').hidden=false;$('mclose').focus()});
-$('mclose').addEventListener('click',()=>{$('sheet').hidden=true;$('menu').focus()});
+const barSembunyi=()=>getComputedStyle($('menu').parentElement).display==='none',bukaMenu=()=>{$('mnav').href=$('nav').href;$('fm').textContent=[G?'Akurasi GPS sekitar '+Math.round(G.acc)+' m.':gerr||'Menunggu sinyal GPS.',PLAN&&PLAN.exact?'Garis rute sesuai jalan.':'Garis rute masih perkiraan.',navigator.onLine?'':'Sedang offline.'].filter(Boolean).join(' ');$('sheet').hidden=false;$('mclose').focus()};
+$('menu').addEventListener('click',bukaMenu);$('sh').addEventListener('click',()=>{if(barSembunyi())bukaMenu()});
+$('msay').addEventListener('click',()=>{$('sheet').hidden=true;say(brief())});$('mnav').addEventListener('click',()=>{$('sheet').hidden=true});
+$('otombol').addEventListener('change',e=>{S.bar=e.target.checked;persist();$('drive').classList.toggle('tb',!S.bar)});
+$('mclose').addEventListener('click',()=>{$('sheet').hidden=true;(barSembunyi()?$('menu2'):$('menu')).focus()});
 $('exit').addEventListener('click',()=>{S.jalan=0;persist();location.hash='rencana'});
 $('mfresh').addEventListener('click',()=>{loadWx(true);loadTf(true);if(S.api)loadNews();$('fm').textContent='Memperbarui cuaca'+(S.tt?', lalu lintas':'')+(S.api?', dan berita':'')+'…'});
 for(const[i,k]of[['oauto','auto'],['ogulir','gulir'],['ovoice','voice']])$(i).addEventListener('change',()=>{S[k]=$(i).checked;persist()});

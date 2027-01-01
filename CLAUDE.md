@@ -60,6 +60,8 @@ Data dikumpulkan lewat riset web pada 1–2 Januari 2027, lalu digabung dengan s
 - Cakupan: tol di Pulau Jawa.
 - Berita di layar perjalanan cukup 50 km ke depan.
 - Daftar harus bergulir sendiri, karena pemilik tidak bisa menyentuh HP sambil menyetir.
+- Rest area terdekat lebih penting daripada gerbang tol terdekat (2 Januari 2027): bagiannya paling atas di daftar, dan di jendela pendek satu baris rest area terdekat (`#sr1`) tetap tampil di kartu perhentian.
+- Tombol bawah dinilai terlalu besar di jendela kecil: di jendela setinggi 300 px ke bawah tombol itu disembunyikan, dan bisa dimatikan juga untuk ukuran lain lewat centang "Tombol bawah" di Menu (`S.bar`). Saat tersembunyi, Menu dibuka dengan mengetuk kartu perhentian; Navigasi Google Maps dan Bacakan ada di dalam Menu.
 - Tema gelap dan terang.
 
 ## Tampilan
@@ -73,7 +75,7 @@ Tema: `:root` gelap, `:root[data-tema=terang]` terang, dan `@media (prefers-colo
 
 Huruf Overpass dengan angka sama lebar (`.num`). Titik tengah "·" di Overpass tidak punya lebar; pakai "•". Sudut hanya tiga macam: 20 px (panel), 14 px (kartu dan kolom isian), dan bulat penuh (tombol). Jangan memakai gradien, bayangan, kaca buram, emoji, atau warna hijau pada tombol.
 
-Layar perjalanan punya empat susunan lewat kueri kontainer pada `#drive`: tinggi; setinggi 520 px ke bawah (layar terpisah setengah-setengah, misalnya 384×367, empat kartu cuaca sebaris); setinggi 300 px ke bawah (sepertiga layar, misalnya 384×250: tanpa garis perjalanan, paling banyak dua butir per daftar, tombol 40 px); pendek tetapi lebar 640 px ke atas (HP miring, kartu perhentian dan tombol di kiri, daftar di kanan).
+Layar perjalanan punya empat susunan lewat kueri kontainer pada `#drive`: tinggi; setinggi 520 px ke bawah (layar terpisah setengah-setengah, misalnya 384×367, empat kartu cuaca sebaris); setinggi 300 px ke bawah (sepertiga layar, misalnya 384×250: tanpa garis perjalanan dan tanpa tombol bawah, paling banyak dua butir per daftar); pendek tetapi lebar 640 px ke atas (HP miring, kartu perhentian dan tombol di kiri, daftar di kanan).
 
 Susunan sepertiga layar dibuat 2 Januari 2027 karena pemilik mengeluh petunjuk Google Maps terlalu besar di layar setengah-setengah sampai mobil dan rutenya tertutup. Ukuran tulisan Maps tidak bisa diubah dari sini; jalan keluarnya memberi Maps dua pertiga layar.
 
