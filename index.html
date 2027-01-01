@@ -164,7 +164,7 @@ const base=[['Cipali','Tol Cipali ramai lancar, arus ke Cirebon naik','Terpantau
 const okList=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.judul==='string').slice(0,40).map(x=>({ruas:String(x.ruas||'Rute').slice(0,40),judul:x.judul.slice(0,220),isi:typeof x.isi==='string'?x.isi.slice(0,400):'',sumber:typeof x.sumber==='string'?x.sumber.slice(0,60):'',waktu:typeof x.waktu==='string'?x.waktu:'',a:+x.a||0,b:x.b==null?570:+x.b||0,url:typeof x.url==='string'&&x.url.startsWith('https://')?x.url:''})):[];
 const LS={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const DEF={from:'jkt',to:'yog',dep:270,mode:'full',w:62,rot:true,auto:true,voice:false,dark:false,follow:true,api:'',tt:'',news:null,when:0,last:0,chk:{}};
-let PS={pk:0,v:80,on:false},WX=null,TF=null,wxBusy=false,tfBusy=false,wxTry=0,tfTry=0,gps0=0,wxErr='',tfErr='';
+let PS={pk:0,v:80,on:false},WX=null,TF=null,wxBusy=false,tfBusy=false,wxTry=0,tfTry=0,gps0=0,arrived=0,wxErr='',tfErr='';
 let S={...DEF},T=[],D=[],RT=null,G=null,gerr='',watch=null,vavg=0,since=0,stillAt=0,ax=null,map=null,lay=null,posM=null,talking=false,busy=false,wl=null,nI=0,hold=0,lastTick=0;
 const persist=()=>LS.set('rute-jawa',JSON.stringify(S));
 const P=id=>PL.find(p=>p.id===id);
@@ -204,7 +204,7 @@ $('pw').hidden=a.id!=='yog'&&b.id!=='yog';persist();loadRoute();showNews()};
 const snap=ll=>{const p=RT.pts,c=RT.cum,cl=Math.cos(ll[0]*rad);let best=1e9,bi=0,bt=0;
 for(let i=0;i<p.length-1;i++){const ax=(p[i][1]-ll[1])*cl,ay=p[i][0]-ll[0],dx=(p[i+1][1]-p[i][1])*cl,dy=p[i+1][0]-p[i][0],l=dx*dx+dy*dy;let t=l?-(ax*dx+ay*dy)/l:0;t=t<0?0:t>1?1:t;const x=ax+dx*t,y=ay+dy*t,d=x*x+y*y;if(d<best){best=d;bi=i;bt=t}}
 return{km:c[bi]+(c[bi+1]-c[bi])*bt,off:Math.sqrt(best)*111.32}};
-const setRoute=(pts,exact)=>{const cum=[0];for(let i=1;i<pts.length;i++)cum[i]=cum[i-1]+hav(pts[i-1],pts[i]);RT={pts,cum,total:cum[cum.length-1],exact,k:key()};
+const setRoute=(pts,exact)=>{const cum=[0];for(let i=1;i<pts.length;i++)cum[i]=cum[i-1]+hav(pts[i-1],pts[i]);RT={pts,cum,total:cum[cum.length-1],exact,k:key()};arrived=0;
 D.forEach((s,i)=>{s.at=!i?0:i===D.length-1?RT.total:snap(s.ll).km});
 $('rstat').textContent=exact?`Garis rute sesuai jalan sudah tersimpan (${Math.round(RT.total)} km).`:'Garis rute masih perkiraan kasar. Buka aplikasi saat ada internet supaya garis sesuai jalan terunduh.';drawRoute();tick(true)};
 const rough=()=>{const a=P(S.from),b=P(S.to),lo=Math.min(a.km,b.km),hi=Math.max(a.km,b.km),mid=R.filter(p=>p[0]>lo&&p[0]<hi).map(p=>[p[2],p[1]]);if(a.km>b.km)mid.reverse();return[a.ll,...mid,b.ll]};
@@ -224,9 +224,9 @@ const drawRoute=()=>{if(!map||!RT)return;lay.clearLayers();L.polyline(RT.pts,{co
 D.forEach((s,i)=>L.circleMarker(s.ll,{radius:7,color:'#04101f',weight:3,fillColor:'#fff',fillOpacity:1}).bindTooltip(short(s,i),{permanent:true,direction:'top',className:'tt',offset:[0,-6]}).addTo(lay));
 if(!S.follow||!G)map.fitBounds(L.latLngBounds(RT.pts),{padding:[24,24]})};
 const flw=()=>{$('flw').textContent=S.follow?'Seluruh rute':'Ikuti posisi'};
-const startGPS=()=>{if(!navigator.geolocation){gerr='Browser ini tidak menyediakan GPS.';return}if(watch!=null)return;let prev=null;gps0=Date.now();
+const startGPS=()=>{if(!navigator.geolocation){gerr='Browser ini tidak menyediakan GPS.';return}if(watch!=null)return;let prev=null,ref=null;gps0=Date.now();
 watch=navigator.geolocation.watchPosition(p=>{const c=p.coords,t=p.timestamp||Date.now(),ll=[c.latitude,c.longitude];let v=c.speed;
-if(v==null||isNaN(v))v=prev&&t-prev.t>500?hav(prev.ll,ll)*1e6/(t-prev.t):0;if(v>55)v=0;
+if(v==null||isNaN(v)){if(ref&&t-ref.t>500){v=hav(ref.ll,ll)*1e6/(t-ref.t);ref={ll,t}}else{v=prev?prev.v:0;if(!ref)ref={ll,t}}}if(v>55)v=0;
 G={ll,v,acc:c.accuracy,hd:c.heading,t};prev=G;gerr='';const kmh=v*3.6;if(kmh>30)vavg=vavg?vavg*.98+kmh*.02:kmh;
 if(kmh>7){if(!since)since=t;stillAt=0}else{if(!stillAt)stillAt=t;if(t-stillAt>48e4)since=0}tick()},
 e=>{gerr=e.code===1?'Izin lokasi ditolak. Izinkan lokasi untuk aplikasi ini di pengaturan browser.':'Sinyal GPS belum didapat.';tick(true)},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})};
@@ -235,7 +235,7 @@ const kmTxt=k=>k<1?Math.max(50,Math.round(k*20)*50)+' m':(k<10?k.toFixed(1).repl
 const tick=now=>{if(!open()||!RT)return;const t=Date.now();if(!now&&t-lastTick<900)return;lastTick=t;
 const a=P(S.from),b=P(S.to),L=D.length-1,clk=hm(t)+' WIB',sn=G&&snap(G.ll),far=sn&&sn.off>30,kmh=G?Math.round(G.v*3.6):0;let tgt=D[1];
 if(!G||far){$('dl').textContent=(far?'Posisi Anda sekitar '+kmTxt(sn.off)+' dari rute':gerr||'Mencari sinyal GPS…')+' · '+clk;$('dn').textContent=tgt.n;$('dk').textContent='±'+kmTxt(tgt.at);$('de').textContent='dari titik awal';$('dd').textContent=tgt.d;ax=null;PS={pk:0,v:80,on:false}}
-else{const pk=sn.km,v=vavg?Math.min(95,Math.max(50,vavg*.95)):80;let i=1;while(i<L&&D[i].at-pk<=.25)i++;tgt=D[i];PS={pk,v,on:true};
+else{const pk=sn.km,v=vavg?Math.min(95,Math.max(50,vavg*.95)):80;if(arrived&&(!D[arrived]||pk<D[arrived].at-1))arrived=0;if(kmh<8)D.forEach((s,j)=>{if(j>arrived&&j<L&&Math.abs(s.at-pk)<=.5&&hav(G.ll,s.ll)<.35)arrived=j});let i=1;while(i<L&&(i<=arrived||D[i].at-pk<-.25))i++;tgt=D[i];PS={pk,v,on:true,i};
 const rem=Math.max(0,tgt.at-pk),near=D.find((s,j)=>j&&hav(G.ll,s.ll)<(j===L?.6:.35)),rests=D.slice(i,L).reduce((m,s)=>m+s.rest,0),end=t+((RT.total-pk)/v*60+rests)*6e4;
 ax=a.km+(b.km-a.km)*Math.min(1,pk/RT.total);
 if(near===D[L]){$('dl').textContent='Perjalanan selesai · '+clk;$('dn').textContent='Sudah di '+b.s;$('dk').textContent='';$('de').textContent='Selamat beristirahat.';$('dd').textContent=''}
@@ -275,7 +275,7 @@ return box(x.x||q<.5?'w2':q<.8?'w1':'w0',kmTxt(left)+' lagi',x.x?'Ditutup':x.c+'
 const ahead=()=>{const src=S.news&&S.news.length?S.news:base,a=P(S.from),b=P(S.to),c=ax??a.km,e=b.km>a.km?Math.min(b.km,c+100):Math.max(b.km,c-100),lo=Math.min(c,e),hi=Math.max(c,e);return src.filter(n=>n.b>=lo&&n.a<=hi).sort((x,y)=>(x.b-x.a)-(y.b-y.a)).slice(0,5)};
 const side=()=>{if(S.mode!=='side'||!RT)return;const t=Date.now();for(const[a,b]of[['dl','sl'],['dn','sn'],['dk','sk'],['de','se'],['dd','sd']])$(b).textContent=$(a).textContent;$('nav2').href=$('nav').href;
 paintWx();paintTf();const l=ahead();$('sb').replaceChildren(...(l.length?l.map(n=>{const li=el('li','');li.append(el('small',meta(n)),el('b',n.judul));return li}):[el('li','Tidak ada berita untuk 100 km ke depan.')]));
-const st=D.slice(1).filter(s=>s.at>PS.pk+.25);$('sst').replaceChildren(...(st.length?st.map(s=>{const li=el('li','');li.append(el('b',(s.stop?'Rest area ':'')+s.n),el('span',kmTxt(s.at-PS.pk)+' · tiba '+hm(eta(s.at-PS.pk,t))));return li}):[el('li','Sudah di tujuan.')]));
+const st=D.slice(PS.i||1).filter(s=>s!==D[D.length-1]||s.at>PS.pk+.25);$('sst').replaceChildren(...(st.length?st.map(s=>{const li=el('li','');li.append(el('b',(s.stop?'Rest area ':'')+s.n),el('span',kmTxt(Math.max(0,s.at-PS.pk))+' · tiba '+hm(eta(Math.max(0,s.at-PS.pk),t))));return li}):[el('li','Sudah di tujuan.')]));
 if(G||gerr||Date.now()-gps0>12e3){loadWx();loadTf()}};
 
 // ---- berita

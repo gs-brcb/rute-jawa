@@ -81,6 +81,12 @@ try:
     print('J',s.inner_text('#sl'),'|',s.inner_text('#sn'),'|',s.inner_text('#sm'),'| cuaca',s.inner_text('#wx').replace('\n',' / ')[:90],'| berita',s.inner_text('#sb').replace('\n',' / ')[:80])
     c3.set_geolocation({'latitude':-8.65,'longitude':115.2});s.wait_for_timeout(2500);print('K jauh',s.inner_text('#sl'),'|',s.inner_text('#sn'),'|',s.inner_text('#sm'))
     s.click('#smap');s.wait_for_timeout(600);print('L ke peta',s.evaluate('document.querySelector("#drive").className'),s.is_hidden('#side'))
+    # mendekati rest area sambil melaju: perhentian berikutnya belum boleh berganti; berganti setelah berhenti di sana
+    ra=[108.2420788,-6.7131414];sb=[108.16,-6.68];ttk=lambda f:{'longitude':sb[0]+(ra[0]-sb[0])*f,'latitude':sb[1]+(ra[1]-sb[1])*f}
+    for n in range(10): c3.set_geolocation(ttk(0.950+n*0.004));s.wait_for_timeout(1300)  # sekitar 39 m per 1,3 detik, kira-kira 105 km/jam
+    s.wait_for_timeout(1500);print('Q melaju 150 m sebelum rest area |',s.inner_text('#dl'),'|',s.inner_text('#dn'),'|',s.inner_text('#dk'))
+    for _ in range(3): c3.set_geolocation(ttk(1));s.wait_for_timeout(1300)
+    s.wait_for_timeout(1500);print('R berhenti di rest area |',s.inner_text('#dl'),'|',s.inner_text('#dn'),'|',s.inner_text('#dk'))
     # panel berita paling sempit tidak boleh mendorong tombol keluar layar
     g.click('#go');g.wait_for_timeout(800);g.evaluate('document.querySelector("#dv").focus()')
     for _ in range(6): g.keyboard.press('ArrowRight')
